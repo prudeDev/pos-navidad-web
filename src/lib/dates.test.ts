@@ -1,0 +1,25 @@
+import { addDays, ago, businessDay, weekdayLabel } from './dates'
+
+describe('dates', () => {
+  it('usa el día de negocio de la Ciudad de México', () => {
+    // 05:30 UTC del 5 de diciembre todavía es 4 de diciembre en México.
+    expect(businessDay(new Date('2026-12-05T05:30:00Z'))).toBe('2026-12-04')
+    expect(businessDay(new Date('2026-12-05T06:30:00Z'))).toBe('2026-12-05')
+  })
+
+  it('suma días sin saltos por zona horaria', () => {
+    expect(addDays('2026-12-01', -1)).toBe('2026-11-30')
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
+  })
+
+  it('nombra el día de la semana', () => {
+    expect(weekdayLabel('2026-12-04')).toBe('VIE')
+  })
+
+  it('describe hace cuánto pasó algo', () => {
+    const now = Date.parse('2026-12-04T18:00:00Z')
+    expect(ago('2026-12-04T17:57:00Z', now)).toBe('hace 3 min')
+    expect(ago('2026-12-04T15:19:00Z', now)).toBe('hace 2 h 41 min')
+    expect(ago(null, now)).toBe('sin registro')
+  })
+})

@@ -1,0 +1,79 @@
+import { Link, useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
+import { session } from '@/auth/session'
+import { Icon, type IconName } from './icons'
+import { cx } from '@/lib/cx'
+
+type RailItem = { label: string; icon: IconName; to?: '/' }
+
+const rail: RailItem[][] = [
+  [
+    { label: 'Operación', icon: 'grid', to: '/' },
+    { label: 'Devoluciones', icon: 'undo' },
+    { label: 'Vales', icon: 'ticket' },
+  ],
+  [
+    { label: 'Catálogo e inventario', icon: 'box' },
+    { label: 'Compras', icon: 'truck' },
+    { label: 'Revisión', icon: 'alert' },
+    { label: 'Dispositivos', icon: 'phone' },
+    { label: 'Reportes', icon: 'chart' },
+  ],
+  [
+    { label: 'Usuarios y roles', icon: 'users' },
+    { label: 'Configuración', icon: 'gear' },
+  ],
+]
+
+const railButton = 'flex size-12 items-center justify-center rounded-full'
+
+/** Título grande, acciones a la derecha y, debajo, la barra de módulos junto al contenido. */
+export function Page({ title, subtitle, actions, children }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
+  const navigate = useNavigate()
+  return (
+    <>
+      <div className="flex flex-wrap items-end justify-between gap-4 md:pl-[88px]">
+        <div className="flex flex-col gap-1">
+          <h1 className="m-0 text-3xl font-semibold tracking-tight sm:text-[40px]">{title}</h1>
+          {subtitle && <p className="m-0 text-sm text-muted">{subtitle}</p>}
+        </div>
+        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
+      </div>
+
+      <div className="flex flex-col gap-6 md:flex-row md:items-start">
+        <nav aria-label="Módulos" className="flex gap-4 overflow-x-auto md:w-16 md:flex-none md:flex-col md:overflow-visible">
+          {rail.map((group, i) => (
+            <div key={i} className="flex gap-1.5 rounded-[32px] bg-white p-2 md:flex-col">
+              {group.map((item) =>
+                item.to ? (
+                  <Link key={item.label} to={item.to} aria-label={item.label} title={item.label} className={cx(railButton, 'bg-pine text-white')}>
+                    <Icon name={item.icon} />
+                  </Link>
+                ) : (
+                  <span key={item.label} role="img" aria-label={`${item.label} (disponible pronto)`} title={`${item.label} · disponible pronto`} className={cx(railButton, 'text-ink-2 opacity-40')}>
+                    <Icon name={item.icon} />
+                  </span>
+                ),
+              )}
+              {i === rail.length - 1 && (
+                <button
+                  type="button"
+                  aria-label="Cerrar sesión"
+                  title="Cerrar sesión"
+                  onClick={async () => {
+                    await session.logout()
+                    await navigate({ to: '/login' })
+                  }}
+                  className={cx(railButton, 'cursor-pointer text-ink-2 hover:bg-soft')}
+                >
+                  <Icon name="logout" />
+                </button>
+              )}
+            </div>
+          ))}
+        </nav>
+        <div className="flex min-w-0 flex-1 flex-col gap-5">{children}</div>
+      </div>
+    </>
+  )
+}

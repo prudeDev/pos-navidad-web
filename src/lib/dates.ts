@@ -1,0 +1,46 @@
+/** Todo el negocio opera en la hora del centro de México, igual que el API. */
+export const BUSINESS_ZONE = 'America/Mexico_City'
+
+const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: BUSINESS_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
+const timeFormat = new Intl.DateTimeFormat('es-MX', { timeZone: BUSINESS_ZONE, hour: '2-digit', minute: '2-digit', hour12: false })
+const weekday = new Intl.DateTimeFormat('es-MX', { timeZone: 'UTC', weekday: 'short' })
+
+/** Fecha de negocio "2026-12-04" de un instante. */
+export function businessDay(at: Date = new Date()): string {
+  return dayFormat.format(at)
+}
+
+/** Suma días a una fecha "AAAA-MM-DD" sin pasar por zonas horarias. */
+export function addDays(day: string, days: number): string {
+  const d = new Date(`${day}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/** "VIE" para "2026-12-04". */
+export function weekdayLabel(day: string): string {
+  return weekday.format(new Date(`${day}T12:00:00Z`)).replace('.', '').toUpperCase()
+}
+
+export function clock(iso: string | null | undefined): string {
+  return iso ? timeFormat.format(new Date(iso)) : '—'
+}
+
+/** "hace 3 min", "hace 2 h 41 min". */
+export function ago(iso: string | null | undefined, now: number = Date.now()): string {
+  if (!iso) return 'sin registro'
+  const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000))
+  if (minutes < 1) return 'hace un momento'
+  if (minutes < 60) return `hace ${minutes} min`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return minutes % 60 ? `hace ${hours} h ${minutes % 60} min` : `hace ${hours} h`
+  const days = Math.floor(hours / 24)
+  return days === 1 ? 'hace 1 día' : `hace ${days} días`
+}
+
+export function greeting(at: Date = new Date()): string {
+  const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: BUSINESS_ZONE, hour: 'numeric', hour12: false }).format(at))
+  if (hour < 12) return 'Buenos días'
+  if (hour < 19) return 'Buenas tardes'
+  return 'Buenas noches'
+}

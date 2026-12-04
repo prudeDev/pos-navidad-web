@@ -1,0 +1,49 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+/* Tokens del diseño aprobado (lienzo "Panel web POS Navidad"). */
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+
+  --color-canvas: #e9eae8;
+  --color-frame: #f4f5f3;
+  --color-ink: #17201b;
+  --color-ink-2: #3b443f;
+  --color-muted: #5f6863;
+  --color-faint: #7a827d;
+  --color-line: #e2e5e2;
+  --color-soft: #f1f3f1;
+
+  --color-pine: #1e7a4a;
+  --color-pine-dark: #155c37;
+  --color-pine-soft: #ddf0e4;
+  --color-pine-wash: #eaf4ee;
+
+  --color-amber: #c25e00;
+  --color-amber-ring: #d98a1c;
+  --color-amber-soft: #fde8d7;
+  --color-amber-ink: #8a3b00;
+
+  --color-red: #b3261e;
+  --color-red-soft: #fbe3e1;
+  --color-red-ink: #8c1d16;
+}
+
+@layer base {
+  html {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--color-pine) 55%, transparent);
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
