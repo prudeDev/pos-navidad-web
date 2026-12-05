@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useCashCurrent } from '@/api/generated/cash-controller/cash-controller'
 import { useDeviceList } from '@/api/generated/device-controller/device-controller'
-import type { SaleSummary } from '@/api/generated/model'
 import { useReportSales } from '@/api/generated/report-controller/report-controller'
 import { useSalePendingTransfers, useSaleSearch } from '@/api/generated/sale-controller/sale-controller'
 import { ApiError } from '@/api/http'
@@ -12,7 +11,7 @@ import { BigAmount, Card, CardTitle, Pill, Skeleton, Status } from '@/components
 import { addDays, businessDay, clock, greeting, weekdayLabel } from '@/lib/dates'
 import { dec, money } from '@/lib/money'
 import { DeviceRing } from '@/components/DeviceRing'
-import { initialsOf } from '@/lib/labels'
+import { initialsOf, saleState } from '@/lib/labels'
 
 export const Route = createFileRoute('/_app/')({ component: Dashboard })
 
@@ -196,13 +195,6 @@ function TodayCard() {
       <p className="m-0 mt-auto text-[13px] text-muted">Las ventas sin conexión se suman cuando el celular sincroniza.</p>
     </Card>
   )
-}
-
-function saleState(s: SaleSummary): { tone: 'ok' | 'warn' | 'bad' | 'neutral'; label: string } {
-  if (s.status === 'CANCELLED') return { tone: 'neutral', label: 'Cancelada' }
-  if (dec(s.settlement?.pending).greaterThan(0)) return { tone: 'warn', label: 'Transferencia por confirmar' }
-  if (dec(s.settlement?.balanceDue).greaterThan(0)) return { tone: 'bad', label: 'Saldo por cobrar' }
-  return { tone: 'ok', label: s.late ? 'Completada (tardía)' : 'Completada' }
 }
 
 function LatestSales() {

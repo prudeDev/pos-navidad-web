@@ -60,7 +60,9 @@ function AppLayout() {
             <Link to="/" activeOptions={{ exact: true }} className={tabClass} activeProps={{ className: 'bg-[#eef0ee] font-bold' }}>
               Tablero
             </Link>
-            <SoonTab label="Ventas" />
+            <Link to="/ventas" className={tabClass} activeProps={{ className: 'bg-[#eef0ee] font-bold' }}>
+              Ventas
+            </Link>
             <Link to="/caja" className={tabClass} activeProps={{ className: 'bg-[#eef0ee] font-bold' }}>
               Caja y cortes
             </Link>

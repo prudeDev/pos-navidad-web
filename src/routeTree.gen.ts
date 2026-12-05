@@ -13,7 +13,13 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppCajaRouteImport } from './routes/_app/caja'
+import { Route as AppDispositivosRouteImport } from './routes/_app/dispositivos'
+import { Route as AppRevisionRouteImport } from './routes/_app/revision'
 import { Route as AppTransferenciasRouteImport } from './routes/_app/transferencias'
+import { Route as AppCatalogoIndexRouteImport } from './routes/_app/catalogo/index'
+import { Route as AppCatalogoProductIdRouteImport } from './routes/_app/catalogo/$productId'
+import { Route as AppVentasIndexRouteImport } from './routes/_app/ventas/index'
+import { Route as AppVentasSaleIdRouteImport } from './routes/_app/ventas/$saleId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -34,9 +40,39 @@ const AppCajaRoute = AppCajaRouteImport.update({
   path: '/caja',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDispositivosRoute = AppDispositivosRouteImport.update({
+  id: '/dispositivos',
+  path: '/dispositivos',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRevisionRoute = AppRevisionRouteImport.update({
+  id: '/revision',
+  path: '/revision',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTransferenciasRoute = AppTransferenciasRouteImport.update({
   id: '/transferencias',
   path: '/transferencias',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatalogoIndexRoute = AppCatalogoIndexRouteImport.update({
+  id: '/catalogo/',
+  path: '/catalogo/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatalogoProductIdRoute = AppCatalogoProductIdRouteImport.update({
+  id: '/catalogo/$productId',
+  path: '/catalogo/$productId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVentasIndexRoute = AppVentasIndexRouteImport.update({
+  id: '/ventas/',
+  path: '/ventas/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppVentasSaleIdRoute = AppVentasSaleIdRouteImport.update({
+  id: '/ventas/$saleId',
+  path: '/ventas/$saleId',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -44,34 +80,78 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
   '/caja': typeof AppCajaRoute
+  '/dispositivos': typeof AppDispositivosRoute
+  '/revision': typeof AppRevisionRoute
   '/transferencias': typeof AppTransferenciasRoute
+  '/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/ventas/$saleId': typeof AppVentasSaleIdRoute
+  '/catalogo/': typeof AppCatalogoIndexRoute
+  '/ventas/': typeof AppVentasIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/caja': typeof AppCajaRoute
+  '/dispositivos': typeof AppDispositivosRoute
+  '/revision': typeof AppRevisionRoute
   '/transferencias': typeof AppTransferenciasRoute
   '/': typeof AppIndexRoute
+  '/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/ventas/$saleId': typeof AppVentasSaleIdRoute
+  '/catalogo': typeof AppCatalogoIndexRoute
+  '/ventas': typeof AppVentasIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
   '/_app/caja': typeof AppCajaRoute
+  '/_app/dispositivos': typeof AppDispositivosRoute
+  '/_app/revision': typeof AppRevisionRoute
   '/_app/transferencias': typeof AppTransferenciasRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/_app/ventas/$saleId': typeof AppVentasSaleIdRoute
+  '/_app/catalogo/': typeof AppCatalogoIndexRoute
+  '/_app/ventas/': typeof AppVentasIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/caja' | '/transferencias'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/caja'
+    | '/dispositivos'
+    | '/revision'
+    | '/transferencias'
+    | '/catalogo/$productId'
+    | '/ventas/$saleId'
+    | '/catalogo/'
+    | '/ventas/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/login' | '/caja' | '/transferencias' | '/'
+  to:
+    | '/login'
+    | '/caja'
+    | '/dispositivos'
+    | '/revision'
+    | '/transferencias'
+    | '/'
+    | '/catalogo/$productId'
+    | '/ventas/$saleId'
+    | '/catalogo'
+    | '/ventas'
   id:
     | '__root__'
     | '/_app'
     | '/login'
     | '/_app/caja'
+    | '/_app/dispositivos'
+    | '/_app/revision'
     | '/_app/transferencias'
     | '/_app/'
+    | '/_app/catalogo/$productId'
+    | '/_app/ventas/$saleId'
+    | '/_app/catalogo/'
+    | '/_app/ventas/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -109,6 +189,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCajaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/dispositivos': {
+      id: '/_app/dispositivos'
+      path: '/dispositivos'
+      fullPath: '/dispositivos'
+      preLoaderRoute: typeof AppDispositivosRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/revision': {
+      id: '/_app/revision'
+      path: '/revision'
+      fullPath: '/revision'
+      preLoaderRoute: typeof AppRevisionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/transferencias': {
       id: '/_app/transferencias'
       path: '/transferencias'
@@ -116,19 +210,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransferenciasRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/catalogo/': {
+      id: '/_app/catalogo/'
+      path: '/catalogo'
+      fullPath: '/catalogo/'
+      preLoaderRoute: typeof AppCatalogoIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/catalogo/$productId': {
+      id: '/_app/catalogo/$productId'
+      path: '/catalogo/$productId'
+      fullPath: '/catalogo/$productId'
+      preLoaderRoute: typeof AppCatalogoProductIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ventas/': {
+      id: '/_app/ventas/'
+      path: '/ventas'
+      fullPath: '/ventas/'
+      preLoaderRoute: typeof AppVentasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ventas/$saleId': {
+      id: '/_app/ventas/$saleId'
+      path: '/ventas/$saleId'
+      fullPath: '/ventas/$saleId'
+      preLoaderRoute: typeof AppVentasSaleIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppCajaRoute: typeof AppCajaRoute
+  AppDispositivosRoute: typeof AppDispositivosRoute
+  AppRevisionRoute: typeof AppRevisionRoute
   AppTransferenciasRoute: typeof AppTransferenciasRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppCatalogoProductIdRoute: typeof AppCatalogoProductIdRoute
+  AppVentasSaleIdRoute: typeof AppVentasSaleIdRoute
+  AppCatalogoIndexRoute: typeof AppCatalogoIndexRoute
+  AppVentasIndexRoute: typeof AppVentasIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppCajaRoute: AppCajaRoute,
+  AppDispositivosRoute: AppDispositivosRoute,
+  AppRevisionRoute: AppRevisionRoute,
   AppTransferenciasRoute: AppTransferenciasRoute,
   AppIndexRoute: AppIndexRoute,
+  AppCatalogoProductIdRoute: AppCatalogoProductIdRoute,
+  AppVentasSaleIdRoute: AppVentasSaleIdRoute,
+  AppCatalogoIndexRoute: AppCatalogoIndexRoute,
+  AppVentasIndexRoute: AppVentasIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

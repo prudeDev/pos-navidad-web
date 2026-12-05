@@ -1,5 +1,6 @@
-import type { DeviceView } from '@/api/generated/model'
+import type { DeviceView, SaleSummary } from '@/api/generated/model'
 import { ago } from './dates'
+import { dec } from './money'
 
 export function initialsOf(name: string | null | undefined): string {
   return (name ?? '?')
@@ -28,4 +29,54 @@ export function deviceTone(d: DeviceView): { ring: string; label: string; tone: 
     default:
       return { ring: 'var(--color-faint)', tone: 'neutral', label: 'Inactivo' }
   }
+}
+
+type Tone = 'ok' | 'warn' | 'bad' | 'neutral'
+
+export const paymentMethods: Record<string, string> = {
+  CASH: 'Efectivo',
+  TRANSFER: 'Transferencia',
+  STORE_CREDIT: 'Vale',
+}
+
+export const paymentStatus: Record<string, { label: string; tone: Tone }> = {
+  CONFIRMED: { label: 'Confirmado', tone: 'ok' },
+  PENDING: { label: 'Por confirmar', tone: 'warn' },
+  REJECTED: { label: 'Rechazado', tone: 'bad' },
+  REVERSED: { label: 'Revertido', tone: 'neutral' },
+}
+
+export const reviewTypes: Record<string, { label: string; help: string }> = {
+  NEGATIVE_STOCK: { label: 'Existencia negativa', help: 'Se vendió más de lo que había en inventario. Revisa el conteo y haz un ajuste si hace falta.' },
+  RETURN_EXCEEDED: { label: 'Devolución que excede la venta', help: 'Una devolución sin conexión pasó lo vendido. Se resuelve desde la devolución.' },
+  LATE_SALE: { label: 'Venta tardía', help: 'La venta llegó después del cierre de su caja. Ya se sumó a ese corte como venta tardía.' },
+  REJECTED_OPERATION: { label: 'Operación rechazada', help: 'El servidor rechazó una operación del celular. Revisa el detalle con el vendedor.' },
+  REVOKED_DEVICE: { label: 'Celular dado de baja', help: 'Llegaron operaciones de un celular retirado o bloqueado. Se registraron para que el corte cuadre.' },
+  CLOCK_SKEW: { label: 'Reloj desfasado', help: 'El reloj del celular no coincide con el del servidor. Corrige la hora del celular.' },
+  OFFLINE_LIMIT_EXCEEDED: { label: 'Más de 3 h sin conexión', help: 'El celular vendió más tiempo del permitido sin conexión.' },
+  TRANSFER_REJECTED: { label: 'Transferencia rechazada', help: 'La venta quedó con saldo por cobrar. Se resuelve cobrando el saldo o dándolo por incobrable en la venta.' },
+  LOST_DEVICE_PENDING: { label: 'Celular perdido con pendientes', help: 'El celular se bloqueó con operaciones sin enviar.' },
+}
+
+export const deviceStatus: Record<string, { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Activo', tone: 'ok' },
+  RETIRING: { label: 'En retiro', tone: 'warn' },
+  RETIRED: { label: 'Retirado', tone: 'neutral' },
+  BLOCKED: { label: 'Bloqueado', tone: 'bad' },
+}
+
+export function saleState(s: SaleSummary): { tone: Tone; label: string } {
+  if (s.status === 'CANCELLED') return { tone: 'neutral', label: 'Cancelada' }
+  if (dec(s.settlement?.pending).greaterThan(0)) return { tone: 'warn', label: 'Transferencia por confirmar' }
+  if (dec(s.settlement?.balanceDue).greaterThan(0)) return { tone: 'bad', label: 'Saldo por cobrar' }
+  if (dec(s.settlement?.writtenOff).greaterThan(0)) return { tone: 'neutral', label: 'Saldo incobrable' }
+  return { tone: 'ok', label: s.late ? 'Completada (tardía)' : 'Completada' }
+}
+
+export const reviewResolutions: Record<string, string> = {
+  ACKNOWLEDGED: 'revisado sin cambios',
+  CORRECTED: 'corregido',
+  COLLECTED: 'saldo cobrado',
+  WRITTEN_OFF: 'incobrable',
+  SALE_CANCELLED: 'venta cancelada',
 }

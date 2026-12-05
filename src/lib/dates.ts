@@ -1,5 +1,7 @@
 /** Todo el negocio opera en la hora del centro de México, igual que el API. */
 export const BUSINESS_ZONE = 'America/Mexico_City'
+/** Desfase fijo de la zona del negocio (México no usa horario de verano desde 2022). */
+export const BUSINESS_OFFSET = '-06:00'
 
 const dayFormat = new Intl.DateTimeFormat('en-CA', { timeZone: BUSINESS_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' })
 const timeFormat = new Intl.DateTimeFormat('es-MX', { timeZone: BUSINESS_ZONE, hour: '2-digit', minute: '2-digit', hour12: false })

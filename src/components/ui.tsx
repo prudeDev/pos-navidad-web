@@ -123,6 +123,8 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 export const inputClass =
   'h-12 w-full rounded-full border border-[#dde1dd] bg-frame px-[18px] text-base text-ink placeholder:text-faint focus:border-pine focus:bg-white focus:outline-none'
 
+export const selectClass = `${inputClass} h-11 cursor-pointer`
+
 /** Ventana modal con <dialog>: atrapa el foco y se cierra con Esc. */
 export function Modal({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)

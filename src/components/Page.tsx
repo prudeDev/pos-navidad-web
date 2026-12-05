@@ -1,22 +1,22 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { session } from '@/auth/session'
 import { Icon, type IconName } from './icons'
 import { cx } from '@/lib/cx'
 
-type RailItem = { label: string; icon: IconName; to?: '/' }
+type RailItem = { label: string; icon: IconName; to?: '/' | '/revision' | '/dispositivos' | '/catalogo'; match?: RegExp }
 
 const rail: RailItem[][] = [
   [
-    { label: 'Operación', icon: 'grid', to: '/' },
+    { label: 'Operación', icon: 'grid', to: '/', match: /^\/($|caja|transferencias|ventas)/ },
     { label: 'Devoluciones', icon: 'undo' },
     { label: 'Vales', icon: 'ticket' },
   ],
   [
-    { label: 'Catálogo e inventario', icon: 'box' },
+    { label: 'Catálogo', icon: 'box', to: '/catalogo', match: /^\/catalogo/ },
     { label: 'Compras', icon: 'truck' },
-    { label: 'Revisión', icon: 'alert' },
-    { label: 'Dispositivos', icon: 'phone' },
+    { label: 'Revisión', icon: 'alert', to: '/revision', match: /^\/revision/ },
+    { label: 'Dispositivos', icon: 'phone', to: '/dispositivos', match: /^\/dispositivos/ },
     { label: 'Reportes', icon: 'chart' },
   ],
   [
@@ -30,6 +30,7 @@ const railButton = 'flex size-12 items-center justify-center rounded-full'
 /** Título grande, acciones a la derecha y, debajo, la barra de módulos junto al contenido. */
 export function Page({ title, subtitle, actions, children }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
+  const pathname = useRouterState({ select: (s) => s.location.pathname })
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-4 md:pl-[88px]">
@@ -46,7 +47,14 @@ export function Page({ title, subtitle, actions, children }: { title: ReactNode;
             <div key={i} className="flex gap-1.5 rounded-[32px] bg-white p-2 md:flex-col">
               {group.map((item) =>
                 item.to ? (
-                  <Link key={item.label} to={item.to} aria-label={item.label} title={item.label} className={cx(railButton, 'bg-pine text-white')}>
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    aria-label={item.label}
+                    title={item.label}
+                    aria-current={item.match?.test(pathname) ? 'page' : undefined}
+                    className={cx(railButton, item.match?.test(pathname) ? 'bg-pine text-white' : 'text-ink-2 hover:bg-soft')}
+                  >
                     <Icon name={item.icon} />
                   </Link>
                 ) : (

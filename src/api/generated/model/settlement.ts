@@ -13,5 +13,7 @@ export interface Settlement {
   /** @pattern ^-?\d+(\.\d+)?$ */
   pending?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */
+  writtenOff?: string;
+  /** @pattern ^-?\d+(\.\d+)?$ */
   balanceDue?: string;
 }

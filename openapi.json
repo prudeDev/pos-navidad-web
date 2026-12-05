@@ -4648,6 +4648,12 @@
                         "example": "150.00",
                         "pattern": "^-?\\d+(\\.\\d+)?$"
                     },
+                    "writtenOff": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
                     "balanceDue": {
                         "type": "string",
                         "format": "decimal",
