@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
+import { Route as AppAutorizacionesRouteImport } from './routes/_app/autorizaciones'
 import { Route as AppCajaRouteImport } from './routes/_app/caja'
 import { Route as AppDispositivosRouteImport } from './routes/_app/dispositivos'
 import { Route as AppRevisionRouteImport } from './routes/_app/revision'
@@ -33,6 +34,11 @@ const LoginRoute = LoginRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAutorizacionesRoute = AppAutorizacionesRouteImport.update({
+  id: '/autorizaciones',
+  path: '/autorizaciones',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCajaRoute = AppCajaRouteImport.update({
@@ -79,6 +85,7 @@ const AppVentasSaleIdRoute = AppVentasSaleIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
+  '/autorizaciones': typeof AppAutorizacionesRoute
   '/caja': typeof AppCajaRoute
   '/dispositivos': typeof AppDispositivosRoute
   '/revision': typeof AppRevisionRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/autorizaciones': typeof AppAutorizacionesRoute
   '/caja': typeof AppCajaRoute
   '/dispositivos': typeof AppDispositivosRoute
   '/revision': typeof AppRevisionRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/_app/autorizaciones': typeof AppAutorizacionesRoute
   '/_app/caja': typeof AppCajaRoute
   '/_app/dispositivos': typeof AppDispositivosRoute
   '/_app/revision': typeof AppRevisionRoute
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/autorizaciones'
     | '/caja'
     | '/dispositivos'
     | '/revision'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/autorizaciones'
     | '/caja'
     | '/dispositivos'
     | '/revision'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/login'
+    | '/_app/autorizaciones'
     | '/_app/caja'
     | '/_app/dispositivos'
     | '/_app/revision'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/autorizaciones': {
+      id: '/_app/autorizaciones'
+      path: '/autorizaciones'
+      fullPath: '/autorizaciones'
+      preLoaderRoute: typeof AppAutorizacionesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/caja': {
@@ -242,6 +261,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppAutorizacionesRoute: typeof AppAutorizacionesRoute
   AppCajaRoute: typeof AppCajaRoute
   AppDispositivosRoute: typeof AppDispositivosRoute
   AppRevisionRoute: typeof AppRevisionRoute
@@ -254,6 +274,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAutorizacionesRoute: AppAutorizacionesRoute,
   AppCajaRoute: AppCajaRoute,
   AppDispositivosRoute: AppDispositivosRoute,
   AppRevisionRoute: AppRevisionRoute,
