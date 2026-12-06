@@ -130,3 +130,12 @@ export const purchaseStatus: Record<string, { label: string; tone: Tone }> = {
   RECEIVED: { label: 'Recibida', tone: 'ok' },
   CANCELLED: { label: 'Cancelada', tone: 'neutral' },
 }
+
+/** Permisos agrupados por área para mostrarlos en la pantalla de roles. */
+export const permissionGroups: { title: string; codes: string[] }[] = [
+  { title: 'Ventas y caja', codes: ['SALES_CREATE', 'SALES_VIEW_ALL', 'SALES_CANCEL', 'PAYMENTS_CONFIRM_TRANSFER', 'CASH_OPERATE', 'CASH_CLOSE'] },
+  { title: 'Devoluciones y vales', codes: ['RETURNS_CREATE', 'RETURNS_CANCEL', 'VOUCHERS_REDEEM', 'VOUCHERS_MANAGE'] },
+  { title: 'Catálogo, inventario y compras', codes: ['CATALOG_MANAGE', 'INVENTORY_VIEW', 'INVENTORY_ADJUST', 'PURCHASES_MANAGE'] },
+  { title: 'Supervisión', codes: ['AUTHORIZE', 'REVIEWS_RESOLVE', 'REPORTS_VIEW', 'AUDIT_VIEW'] },
+  { title: 'Administración', codes: ['USERS_MANAGE', 'DEVICES_MANAGE', 'SETTINGS_MANAGE', 'SYNC'] },
+]

@@ -96,14 +96,14 @@ function AppLayout() {
                 {openReviews > 0 && <span className="absolute top-2.5 right-[11px] size-2 rounded-full bg-[#d9480f]" />}
               </Link>
             ) : null}
-            <span
-              className="flex size-11 items-center justify-center rounded-full bg-[#cfe6d8] text-sm font-extrabold text-pine-dark"
-              title={user?.fullName ?? user?.username}
-              aria-label={`Sesión de ${user?.fullName ?? user?.username}`}
-              role="img"
+            <Link
+              to="/cuenta"
+              className="flex size-11 items-center justify-center rounded-full bg-[#cfe6d8] text-sm font-extrabold text-pine-dark hover:ring-2 hover:ring-pine/30"
+              title={`${user?.fullName ?? user?.username} · Mi cuenta`}
+              aria-label={`Mi cuenta (${user?.fullName ?? user?.username})`}
             >
               {initials}
-            </span>
+            </Link>
           </div>
         </header>
         <Outlet />

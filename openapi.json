@@ -6058,6 +6058,9 @@
                         "format": "decimal",
                         "example": "150.00",
                         "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "hasPin": {
+                        "type": "boolean"
                     }
                 }
             },
