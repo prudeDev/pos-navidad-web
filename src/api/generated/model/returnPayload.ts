@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { Item } from './item';
+import type { ReturnItemPayload } from './returnItemPayload';
 import type { Voucher } from './voucher';
 
 export interface ReturnPayload {
@@ -14,7 +14,7 @@ export interface ReturnPayload {
   cashSessionId?: string;
   createdAt?: string;
   reason?: string;
-  items?: Item[];
+  items?: ReturnItemPayload[];
   /** @pattern ^-?\d+(\.\d+)?$ */
   totalAmount?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */

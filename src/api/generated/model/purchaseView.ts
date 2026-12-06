@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { ItemView } from './itemView';
+import type { PurchaseItemView } from './purchaseItemView';
 
 export interface PurchaseView {
   id?: string;
@@ -22,5 +22,5 @@ export interface PurchaseView {
   receivedBy?: string;
   notes?: string;
   createdAt?: string;
-  items?: ItemView[];
+  items?: PurchaseItemView[];
 }

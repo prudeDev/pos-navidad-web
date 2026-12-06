@@ -24,8 +24,8 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  ResolveRequest,
   ReviewListParams,
+  ReviewResolveRequest,
   ReviewSummary200,
   ReviewView
 } from '../model';
@@ -81,14 +81,14 @@ export const getReviewResolveUrl = (id: string,) => {
 }
 
 export const reviewResolve = async (id: string,
-    resolveRequest: ResolveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<ReviewView> => {
+    reviewResolveRequest: ReviewResolveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<ReviewView> => {
 
   return apiFetch<ReviewView>(getReviewResolveUrl(id),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(resolveRequest)
+    body: JSON.stringify(reviewResolveRequest)
   }
 );}
 
@@ -126,9 +126,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ReviewResolveMutationResult = NonNullable<Awaited<ReturnType<typeof reviewResolve>>>
-    export type ReviewResolveMutationBody = ResolveRequest
+    export type ReviewResolveMutationBody = ReviewResolveRequest
     export type ReviewResolveMutationError = unknown
-    export type ReviewResolveMutationVariables = {id: string;data: ResolveRequest}
+    export type ReviewResolveMutationVariables = {id: string;data: ReviewResolveRequest}
 
     export const useReviewResolve = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewResolve>>, TError,ReviewResolveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}

@@ -26,7 +26,7 @@ import type {
 import type {
   ValidateRequest,
   Validation,
-  VoucherGet200,
+  VoucherDetail,
   VoucherReissue200,
   VoucherSearchParams,
   VoucherView
@@ -316,9 +316,9 @@ export const getVoucherGetUrl = (id: string,) => {
   return `/api/v1/vouchers/${id}`
 }
 
-export const voucherGet = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<VoucherGet200> => {
+export const voucherGet = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<VoucherDetail> => {
 
-  return apiFetch<VoucherGet200>(getVoucherGetUrl(id),
+  return apiFetch<VoucherDetail>(getVoucherGetUrl(id),
   {
     ...options,
     method: 'GET'

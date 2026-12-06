@@ -25,10 +25,10 @@ import type {
 
 import type {
   CashListParams,
+  CashMovementView,
   CloseRequest,
   CloseResult,
   MovementRequest,
-  MovementView,
   OpenRequest,
   ProvisionalCloseRequest,
   SessionSummary
@@ -319,9 +319,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return `/api/v1/cash-sessions/${id}/movements`
 }
 
-export const cashMovements = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<MovementView[]> => {
+export const cashMovements = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<CashMovementView[]> => {
 
-  return apiFetch<MovementView[]>(getCashMovementsUrl(id),
+  return apiFetch<CashMovementView[]>(getCashMovementsUrl(id),
   {
     ...options,
     method: 'GET'
@@ -413,9 +413,9 @@ export const getCashAddMovementUrl = (id: string,) => {
 }
 
 export const cashAddMovement = async (id: string,
-    movementRequest: MovementRequest, options?: Parameters<typeof apiFetch>[1]): Promise<MovementView> => {
+    movementRequest: MovementRequest, options?: Parameters<typeof apiFetch>[1]): Promise<CashMovementView> => {
 
-  return apiFetch<MovementView>(getCashAddMovementUrl(id),
+  return apiFetch<CashMovementView>(getCashAddMovementUrl(id),
   {
     ...options,
     method: 'POST',

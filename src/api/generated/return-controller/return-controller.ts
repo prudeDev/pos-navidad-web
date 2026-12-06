@@ -24,9 +24,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  AuthorizedRequest,
-  ResolveRequest,
+  ReturnAuthorizedRequest,
   ReturnPayload,
+  ReturnResolveRequest,
   ReturnSearchParams,
   ReturnView
 } from '../model';
@@ -249,14 +249,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 }
 
 export const returnResolve = async (id: string,
-    resolveRequest: ResolveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnView> => {
+    returnResolveRequest: ReturnResolveRequest, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnView> => {
 
   return apiFetch<ReturnView>(getReturnResolveUrl(id),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(resolveRequest)
+    body: JSON.stringify(returnResolveRequest)
   }
 );}
 
@@ -294,9 +294,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ReturnResolveMutationResult = NonNullable<Awaited<ReturnType<typeof returnResolve>>>
-    export type ReturnResolveMutationBody = ResolveRequest
+    export type ReturnResolveMutationBody = ReturnResolveRequest
     export type ReturnResolveMutationError = unknown
-    export type ReturnResolveMutationVariables = {id: string;data: ResolveRequest}
+    export type ReturnResolveMutationVariables = {id: string;data: ReturnResolveRequest}
 
     export const useReturnResolve = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof returnResolve>>, TError,ReturnResolveMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
@@ -317,14 +317,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 }
 
 export const returnCancel = async (id: string,
-    authorizedRequest: AuthorizedRequest, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnView> => {
+    returnAuthorizedRequest: ReturnAuthorizedRequest, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnView> => {
 
   return apiFetch<ReturnView>(getReturnCancelUrl(id),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(authorizedRequest)
+    body: JSON.stringify(returnAuthorizedRequest)
   }
 );}
 
@@ -362,9 +362,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type ReturnCancelMutationResult = NonNullable<Awaited<ReturnType<typeof returnCancel>>>
-    export type ReturnCancelMutationBody = AuthorizedRequest
+    export type ReturnCancelMutationBody = ReturnAuthorizedRequest
     export type ReturnCancelMutationError = unknown
-    export type ReturnCancelMutationVariables = {id: string;data: AuthorizedRequest}
+    export type ReturnCancelMutationVariables = {id: string;data: ReturnAuthorizedRequest}
 
     export const useReturnCancel = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof returnCancel>>, TError,ReturnCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}

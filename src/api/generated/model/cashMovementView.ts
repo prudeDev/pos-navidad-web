@@ -5,7 +5,7 @@
  * OpenAPI spec version: v0
  */
 
-export interface MovementView {
+export interface CashMovementView {
   id?: string;
   movementType?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */

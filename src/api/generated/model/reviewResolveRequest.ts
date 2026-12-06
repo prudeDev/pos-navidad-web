@@ -5,7 +5,7 @@
  * OpenAPI spec version: v0
  */
 
-export interface ResolveRequest {
+export interface ReviewResolveRequest {
   /**
      * @minLength 1
      * @pattern [A-Z_]{3,40}

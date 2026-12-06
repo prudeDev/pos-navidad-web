@@ -4,13 +4,13 @@ import { session } from '@/auth/session'
 import { Icon, type IconName } from './icons'
 import { cx } from '@/lib/cx'
 
-type RailItem = { label: string; icon: IconName; to?: '/' | '/revision' | '/dispositivos' | '/catalogo'; match?: RegExp }
+type RailItem = { label: string; icon: IconName; to?: '/' | '/revision' | '/dispositivos' | '/catalogo' | '/devoluciones' | '/vales'; match?: RegExp }
 
 const rail: RailItem[][] = [
   [
     { label: 'Operación', icon: 'grid', to: '/', match: /^\/($|caja|transferencias|ventas)/ },
-    { label: 'Devoluciones', icon: 'undo' },
-    { label: 'Vales', icon: 'ticket' },
+    { label: 'Devoluciones', icon: 'undo', to: '/devoluciones', match: /^\/devoluciones/ },
+    { label: 'Vales', icon: 'ticket', to: '/vales', match: /^\/vales/ },
   ],
   [
     { label: 'Catálogo', icon: 'box', to: '/catalogo', match: /^\/catalogo/ },

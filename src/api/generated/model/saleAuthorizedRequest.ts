@@ -5,7 +5,7 @@
  * OpenAPI spec version: v0
  */
 
-export interface AuthorizedRequest {
+export interface SaleAuthorizedRequest {
   authorizationId: string;
   /**
      * @minLength 0

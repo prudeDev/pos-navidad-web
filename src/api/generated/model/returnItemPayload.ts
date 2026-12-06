@@ -5,7 +5,7 @@
  * OpenAPI spec version: v0
  */
 
-export interface Item {
+export interface ReturnItemPayload {
   id?: string;
   saleItemId?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */

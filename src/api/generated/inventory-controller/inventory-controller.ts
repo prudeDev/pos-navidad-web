@@ -26,9 +26,9 @@ import type {
 import type {
   AdjustmentRequest,
   Applied,
+  InventoryMovementView,
   InventoryMovementsParams,
   InventoryStockParams,
-  MovementView,
   PageResponseStockView
 } from '../model';
 
@@ -258,9 +258,9 @@ export const getInventoryMovementsUrl = (productId: string,
 }
 
 export const inventoryMovements = async (productId: string,
-    params?: InventoryMovementsParams, options?: Parameters<typeof apiFetch>[1]): Promise<MovementView[]> => {
+    params?: InventoryMovementsParams, options?: Parameters<typeof apiFetch>[1]): Promise<InventoryMovementView[]> => {
 
-  return apiFetch<MovementView[]>(getInventoryMovementsUrl(productId,params),
+  return apiFetch<InventoryMovementView[]>(getInventoryMovementsUrl(productId,params),
   {
     ...options,
     method: 'GET'

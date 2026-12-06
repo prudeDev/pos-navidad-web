@@ -24,10 +24,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
-  AuthorizedRequest,
   CollectRequest,
   PageResponseSaleSummary,
   PendingTransfer,
+  SaleAuthorizedRequest,
   SaleDetail,
   SaleSearchParams,
   SupervisorRequest
@@ -84,14 +84,14 @@ export const getSaleWriteOffUrl = (id: string,) => {
 }
 
 export const saleWriteOff = async (id: string,
-    authorizedRequest: AuthorizedRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SaleDetail> => {
+    saleAuthorizedRequest: SaleAuthorizedRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SaleDetail> => {
 
   return apiFetch<SaleDetail>(getSaleWriteOffUrl(id),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(authorizedRequest)
+    body: JSON.stringify(saleAuthorizedRequest)
   }
 );}
 
@@ -129,9 +129,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SaleWriteOffMutationResult = NonNullable<Awaited<ReturnType<typeof saleWriteOff>>>
-    export type SaleWriteOffMutationBody = AuthorizedRequest
+    export type SaleWriteOffMutationBody = SaleAuthorizedRequest
     export type SaleWriteOffMutationError = unknown
-    export type SaleWriteOffMutationVariables = {id: string;data: AuthorizedRequest}
+    export type SaleWriteOffMutationVariables = {id: string;data: SaleAuthorizedRequest}
 
     export const useSaleWriteOff = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saleWriteOff>>, TError,SaleWriteOffMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
@@ -220,14 +220,14 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 }
 
 export const saleCancel = async (id: string,
-    authorizedRequest: AuthorizedRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SaleDetail> => {
+    saleAuthorizedRequest: SaleAuthorizedRequest, options?: Parameters<typeof apiFetch>[1]): Promise<SaleDetail> => {
 
   return apiFetch<SaleDetail>(getSaleCancelUrl(id),
   {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(authorizedRequest)
+    body: JSON.stringify(saleAuthorizedRequest)
   }
 );}
 
@@ -265,9 +265,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SaleCancelMutationResult = NonNullable<Awaited<ReturnType<typeof saleCancel>>>
-    export type SaleCancelMutationBody = AuthorizedRequest
+    export type SaleCancelMutationBody = SaleAuthorizedRequest
     export type SaleCancelMutationError = unknown
-    export type SaleCancelMutationVariables = {id: string;data: AuthorizedRequest}
+    export type SaleCancelMutationVariables = {id: string;data: SaleAuthorizedRequest}
 
     export const useSaleCancel = <TError = unknown,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saleCancel>>, TError,SaleCancelMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
