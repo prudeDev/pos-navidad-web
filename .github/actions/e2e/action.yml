@@ -31,13 +31,14 @@ runs:
       shell: bash
       working-directory: ${{ inputs.api-dir }}
       run: |
-        # Contraseña nueva en cada corrida: no hay secretos que guardar.
+        # Contraseña nueva en cada corrida: no hay secretos que guardar. Como en el perfil dev, la
+        # llave de los JWT es temporal y la cookie no exige HTTPS (el panel corre en http://localhost).
         password="E2e-$(openssl rand -hex 12)-Aa1"
         echo "::add-mask::$password"
         echo "E2E_ADMIN_PASSWORD=$password" >> "$GITHUB_ENV"
         jar=$(ls target/pos-navidad-api-*.jar | grep -v plain | head -1)
         DB_URL=jdbc:postgresql://localhost:5432/pos_navidad DB_USER=pos_app DB_PASSWORD=pos_ci_password \
-        POS_BOOTSTRAP_ADMIN_USERNAME=admin POS_BOOTSTRAP_ADMIN_PASSWORD="$password" \
+        POS_BOOTSTRAP_ADMIN_USERNAME=admin POS_BOOTSTRAP_ADMIN_PASSWORD="$password"         POS_JWT_ALLOW_EPHEMERAL_KEY=true POS_JWT_SECURE_COOKIE=false \
           nohup java -jar "$jar" > "$RUNNER_TEMP/api.log" 2>&1 &
         for i in $(seq 1 90); do
           curl -sf http://localhost:8080/actuator/health > /dev/null && exit 0
