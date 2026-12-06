@@ -1,11 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
+import { useSettingsList } from '@/api/generated/settings-controller/settings-controller'
 import { useReviewSummary } from '@/api/generated/review-controller/review-controller'
 import { useSalePendingTransfers } from '@/api/generated/sale-controller/sale-controller'
 import { session } from '@/auth/session'
+import { useIdleLock } from '@/auth/useIdleLock'
 import { useCan, useSession } from '@/auth/useSession'
 import { Icon } from '@/components/icons'
+import { LockScreen } from '@/components/LockScreen'
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: async ({ location }) => {
@@ -18,7 +21,7 @@ export const Route = createFileRoute('/_app')({
 const tabClass = 'inline-flex h-[38px] items-center gap-2 rounded-full px-4 text-sm font-semibold text-ink hover:bg-soft'
 
 function AppLayout() {
-  const { user } = useSession()
+  const { user, locked } = useSession()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const canTransfers = useCan('PAYMENTS_CONFIRM_TRANSFER')
@@ -32,11 +35,16 @@ function AppLayout() {
 
   // Si la sesión expira en otra pestaña o se revoca, regresa al inicio de sesión.
   useEffect(() => {
-    if (!user) {
-      queryClient.clear()
-      void navigate({ to: '/login' })
-    }
-  }, [user, navigate, queryClient])
+    if (user) return
+    // Bloqueado o sin sesión, no debe quedar nada del negocio en memoria.
+    queryClient.clear()
+    if (!locked) void navigate({ to: '/login' })
+  }, [user, locked, navigate, queryClient])
+
+  // Bloqueo por inactividad con el tiempo de la configuración (20 min por omisión).
+  const settings = useSettingsList({ query: { enabled: !!user, staleTime: 5 * 60_000 } })
+  const lockMinutes = Number((settings.data as Record<string, unknown> | undefined)?.app_lock_minutes ?? 20)
+  useIdleLock(lockMinutes, !!user)
 
   const initials = (user?.fullName ?? user?.username ?? '?')
     .split(/\s+/)
@@ -44,6 +52,10 @@ function AppLayout() {
     .slice(0, 2)
     .join('')
     .toUpperCase()
+
+  // Bloqueado: se desmonta la página (sin datos en pantalla) y la URL se conserva para volver ahí.
+  // Sin sesión no se pinta nada mientras se va al inicio de sesión, para no pedir datos sin token.
+  if (!user) return locked ? <LockScreen locked={locked} /> : null
 
   return (
     <div className="min-h-screen p-3 sm:p-6">
