@@ -24,4 +24,7 @@ export interface View {
   resolvedAt?: string;
   consumedAt?: string;
   createdAt?: string;
+  requestedByName?: string;
+  resolvedByName?: string;
+  deviceName?: string;
 }

@@ -5792,6 +5792,15 @@
                     "createdAt": {
                         "type": "string",
                         "format": "date-time"
+                    },
+                    "requestedByName": {
+                        "type": "string"
+                    },
+                    "resolvedByName": {
+                        "type": "string"
+                    },
+                    "deviceName": {
+                        "type": "string"
                     }
                 }
             },

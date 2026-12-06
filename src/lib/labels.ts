@@ -80,3 +80,15 @@ export const reviewResolutions: Record<string, string> = {
   WRITTEN_OFF: 'incobrable',
   SALE_CANCELLED: 'venta cancelada',
 }
+
+export const authorizationTypes: Record<string, string> = {
+  ITEM_DISCOUNT: 'Descuento en producto',
+  SALE_DISCOUNT: 'Descuento general',
+  SALE_CANCEL: 'Cancelación de venta',
+  CASH_REFUND: 'Reembolso en efectivo',
+  RETURN_CANCEL: 'Cancelación de devolución',
+  CASH_ADJUSTMENT: 'Ajuste de caja',
+  RECEIVABLE_WRITE_OFF: 'Saldo incobrable',
+  REVIEW_RESOLUTION: 'Resolución de revisión',
+  INVENTORY_ADJUSTMENT: 'Ajuste de inventario',
+}

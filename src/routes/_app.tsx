@@ -1,4 +1,3 @@
-import { cx } from '@/lib/cx'
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, Link, Outlet, redirect, useNavigate } from '@tanstack/react-router'
 import { useEffect } from 'react'
@@ -26,6 +25,7 @@ function AppLayout() {
   const transfers = useSalePendingTransfers({ query: { enabled: canTransfers, refetchInterval: 30_000 } })
   const resolveReviews = useCan('REVIEWS_RESOLVE')
   const viewReports = useCan('REPORTS_VIEW')
+  const canAuthorize = useCan('AUTHORIZE')
   const reviews = useReviewSummary({ query: { enabled: resolveReviews || viewReports, refetchInterval: 60_000 } })
   const pending = transfers.data?.length ?? 0
   const openReviews = Object.values(reviews.data ?? {}).reduce((a, b) => a + Number(b), 0)
@@ -77,19 +77,25 @@ function AppLayout() {
                 )}
               </Link>
             )}
-            <SoonTab label="Autorizaciones" />
+            {(canAuthorize || viewReports) && (
+              <Link to="/autorizaciones" className={tabClass} activeProps={{ className: 'bg-[#eef0ee] font-bold' }}>
+                Autorizaciones
+              </Link>
+            )}
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <span
-              className="relative flex size-11 items-center justify-center rounded-full bg-white"
-              role="img"
-              aria-label={openReviews ? `Revisión: ${openReviews} pendientes` : 'Revisión: sin pendientes'}
-              title={openReviews ? `${openReviews} en la bandeja de revisión` : 'Bandeja de revisión al día'}
-            >
-              <Icon name="bell" size={18} />
-              {openReviews > 0 && <span className="absolute top-2.5 right-[11px] size-2 rounded-full bg-[#d9480f]" />}
-            </span>
+            {resolveReviews || viewReports ? (
+              <Link
+                to="/revision"
+                className="relative flex size-11 items-center justify-center rounded-full bg-white hover:bg-soft"
+                aria-label={openReviews ? `Revisión: ${openReviews} pendientes` : 'Revisión: sin pendientes'}
+                title={openReviews ? `${openReviews} en la bandeja de revisión` : 'Bandeja de revisión al día'}
+              >
+                <Icon name="bell" size={18} />
+                {openReviews > 0 && <span className="absolute top-2.5 right-[11px] size-2 rounded-full bg-[#d9480f]" />}
+              </Link>
+            ) : null}
             <span
               className="flex size-11 items-center justify-center rounded-full bg-[#cfe6d8] text-sm font-extrabold text-pine-dark"
               title={user?.fullName ?? user?.username}
@@ -103,13 +109,5 @@ function AppLayout() {
         <Outlet />
       </div>
     </div>
-  )
-}
-
-function SoonTab({ label }: { label: string }) {
-  return (
-    <span aria-disabled="true" title="Disponible pronto" className={cx(tabClass, 'cursor-default opacity-45 hover:bg-transparent')}>
-      {label}
-    </span>
   )
 }
