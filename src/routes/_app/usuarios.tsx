@@ -19,6 +19,7 @@ import { errorMessage } from '@/api/http'
 import { session } from '@/auth/session'
 import { useSession } from '@/auth/useSession'
 import { Page } from '@/components/Page'
+import { PermissionMatrix } from '@/components/PermissionMatrix'
 import { Segmented } from '@/components/Segmented'
 import { Button, Card, CardTitle, Field, inputClass, Modal, Notice, Pill, Skeleton, Status } from '@/components/ui'
 import { cx } from '@/lib/cx'
@@ -26,7 +27,7 @@ import { permissionGroups } from '@/lib/labels'
 import { dec } from '@/lib/money'
 
 const search = z.object({
-  vista: z.enum(['usuarios', 'roles']).optional(),
+  vista: z.enum(['usuarios', 'roles', 'matriz']).optional(),
   q: z.string().optional(),
 })
 
@@ -54,10 +55,11 @@ function UsersPage() {
           options={[
             ['usuarios', 'Usuarios'],
             ['roles', 'Roles y permisos'],
+            ['matriz', 'Matriz de permisos'],
           ]}
         />
       </Card>
-      {vista === 'usuarios' ? <Users /> : <Roles />}
+      {vista === 'usuarios' ? <Users /> : vista === 'roles' ? <Roles /> : <PermissionMatrix />}
     </Page>
   )
 }
