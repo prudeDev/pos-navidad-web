@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Tipos, lint, pruebas y build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # tsc -b revisa también las pruebas e2e; vite build deja el panel listo para publicar.
+      - run: npm run build
+      - run: npm test
+
+  e2e:
+    name: Punta a punta (con el API)
+    runs-on: ubuntu-latest
+    # El API está en un repositorio privado: para descargarlo hace falta el secreto API_REPO_TOKEN
+    # (token de solo lectura del contenido de pos-navidad-api). Sin él, este trabajo se omite.
+    env:
+      API_REPO_TOKEN: ${{ secrets.API_REPO_TOKEN }}
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: pos_navidad
+          POSTGRES_USER: pos_app
+          POSTGRES_PASSWORD: pos_ci_password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U pos_app -d pos_navidad"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - name: ¿Hay acceso al API?
+        id: gate
+        run: |
+          if [ -n "$API_REPO_TOKEN" ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else
+            echo "::notice::Se omiten las pruebas e2e: falta el secreto API_REPO_TOKEN."; echo "run=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.run == 'true'
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          repository: prudeDev/pos-navidad-api
+          token: ${{ secrets.API_REPO_TOKEN }}
+          path: .api
+      - uses: ./.github/actions/e2e
+        if: steps.gate.outputs.run == 'true'
+        with:
+          api-dir: .api
+          web-dir: .

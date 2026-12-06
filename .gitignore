@@ -25,3 +25,8 @@ dist-ssr
 
 # Archivos temporales del plugin de TanStack Router
 .tanstack/
+
+# Resultados de Playwright
+/test-results/
+/playwright-report/
+/blob-report/
