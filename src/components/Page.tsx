@@ -4,7 +4,7 @@ import { session } from '@/auth/session'
 import { Icon, type IconName } from './icons'
 import { cx } from '@/lib/cx'
 
-type RailItem = { label: string; icon: IconName; to?: '/' | '/revision' | '/dispositivos' | '/catalogo' | '/devoluciones' | '/vales' | '/inventario' | '/compras' | '/usuarios'; match?: RegExp }
+type RailItem = { label: string; icon: IconName; to?: '/' | '/revision' | '/dispositivos' | '/catalogo' | '/devoluciones' | '/vales' | '/inventario' | '/compras' | '/usuarios' | '/reportes' | '/configuracion'; match?: RegExp }
 
 const rail: RailItem[][] = [
   [
@@ -18,11 +18,11 @@ const rail: RailItem[][] = [
     { label: 'Compras', icon: 'truck', to: '/compras', match: /^\/compras/ },
     { label: 'Revisión', icon: 'alert', to: '/revision', match: /^\/revision/ },
     { label: 'Dispositivos', icon: 'phone', to: '/dispositivos', match: /^\/dispositivos/ },
-    { label: 'Reportes', icon: 'chart' },
+    { label: 'Reportes', icon: 'chart', to: '/reportes', match: /^\/reportes/ },
   ],
   [
     { label: 'Usuarios y roles', icon: 'users', to: '/usuarios', match: /^\/usuarios/ },
-    { label: 'Configuración', icon: 'gear' },
+    { label: 'Configuración', icon: 'gear', to: '/configuracion', match: /^\/configuracion/ },
   ],
 ]
 
