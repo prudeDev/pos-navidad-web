@@ -114,3 +114,19 @@ export const voucherMovements: Record<string, { label: string; sign: 1 | -1; ref
   RESTORED: { label: 'Saldo restituido (venta cancelada)', sign: 1, ref: 'sale' },
   CANCELLED: { label: 'Anulado', sign: -1, ref: 'return' },
 }
+
+export const inventoryMovements: Record<string, string> = {
+  INITIAL: 'Carga inicial',
+  PURCHASE_IN: 'Entrada por compra',
+  SALE_OUT: 'Salida por venta',
+  RETURN_IN: 'Entrada por devolución',
+  ADJUSTMENT_IN: 'Ajuste de entrada',
+  ADJUSTMENT_OUT: 'Ajuste de salida',
+  REVERSAL: 'Reverso',
+}
+
+export const purchaseStatus: Record<string, { label: string; tone: Tone }> = {
+  DRAFT: { label: 'Borrador', tone: 'warn' },
+  RECEIVED: { label: 'Recibida', tone: 'ok' },
+  CANCELLED: { label: 'Cancelada', tone: 'neutral' },
+}

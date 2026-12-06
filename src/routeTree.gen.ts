@@ -19,8 +19,13 @@ import { Route as AppRevisionRouteImport } from './routes/_app/revision'
 import { Route as AppTransferenciasRouteImport } from './routes/_app/transferencias'
 import { Route as AppCatalogoIndexRouteImport } from './routes/_app/catalogo/index'
 import { Route as AppCatalogoProductIdRouteImport } from './routes/_app/catalogo/$productId'
+import { Route as AppComprasIndexRouteImport } from './routes/_app/compras/index'
+import { Route as AppComprasPurchaseIdRouteImport } from './routes/_app/compras/$purchaseId'
+import { Route as AppComprasNuevaRouteImport } from './routes/_app/compras/nueva'
 import { Route as AppDevolucionesIndexRouteImport } from './routes/_app/devoluciones/index'
 import { Route as AppDevolucionesReturnIdRouteImport } from './routes/_app/devoluciones/$returnId'
+import { Route as AppInventarioIndexRouteImport } from './routes/_app/inventario/index'
+import { Route as AppInventarioProductIdRouteImport } from './routes/_app/inventario/$productId'
 import { Route as AppValesIndexRouteImport } from './routes/_app/vales/index'
 import { Route as AppValesVoucherIdRouteImport } from './routes/_app/vales/$voucherId'
 import { Route as AppVentasIndexRouteImport } from './routes/_app/ventas/index'
@@ -75,6 +80,21 @@ const AppCatalogoProductIdRoute = AppCatalogoProductIdRouteImport.update({
   path: '/catalogo/$productId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppComprasIndexRoute = AppComprasIndexRouteImport.update({
+  id: '/compras/',
+  path: '/compras/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComprasPurchaseIdRoute = AppComprasPurchaseIdRouteImport.update({
+  id: '/compras/$purchaseId',
+  path: '/compras/$purchaseId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppComprasNuevaRoute = AppComprasNuevaRouteImport.update({
+  id: '/compras/nueva',
+  path: '/compras/nueva',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDevolucionesIndexRoute = AppDevolucionesIndexRouteImport.update({
   id: '/devoluciones/',
   path: '/devoluciones/',
@@ -83,6 +103,16 @@ const AppDevolucionesIndexRoute = AppDevolucionesIndexRouteImport.update({
 const AppDevolucionesReturnIdRoute = AppDevolucionesReturnIdRouteImport.update({
   id: '/devoluciones/$returnId',
   path: '/devoluciones/$returnId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInventarioIndexRoute = AppInventarioIndexRouteImport.update({
+  id: '/inventario/',
+  path: '/inventario/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInventarioProductIdRoute = AppInventarioProductIdRouteImport.update({
+  id: '/inventario/$productId',
+  path: '/inventario/$productId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppValesIndexRoute = AppValesIndexRouteImport.update({
@@ -115,11 +145,16 @@ export interface FileRoutesByFullPath {
   '/revision': typeof AppRevisionRoute
   '/transferencias': typeof AppTransferenciasRoute
   '/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
+  '/compras/nueva': typeof AppComprasNuevaRoute
   '/devoluciones/$returnId': typeof AppDevolucionesReturnIdRoute
+  '/inventario/$productId': typeof AppInventarioProductIdRoute
   '/vales/$voucherId': typeof AppValesVoucherIdRoute
   '/ventas/$saleId': typeof AppVentasSaleIdRoute
   '/catalogo/': typeof AppCatalogoIndexRoute
+  '/compras/': typeof AppComprasIndexRoute
   '/devoluciones/': typeof AppDevolucionesIndexRoute
+  '/inventario/': typeof AppInventarioIndexRoute
   '/vales/': typeof AppValesIndexRoute
   '/ventas/': typeof AppVentasIndexRoute
 }
@@ -132,11 +167,16 @@ export interface FileRoutesByTo {
   '/transferencias': typeof AppTransferenciasRoute
   '/': typeof AppIndexRoute
   '/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
+  '/compras/nueva': typeof AppComprasNuevaRoute
   '/devoluciones/$returnId': typeof AppDevolucionesReturnIdRoute
+  '/inventario/$productId': typeof AppInventarioProductIdRoute
   '/vales/$voucherId': typeof AppValesVoucherIdRoute
   '/ventas/$saleId': typeof AppVentasSaleIdRoute
   '/catalogo': typeof AppCatalogoIndexRoute
+  '/compras': typeof AppComprasIndexRoute
   '/devoluciones': typeof AppDevolucionesIndexRoute
+  '/inventario': typeof AppInventarioIndexRoute
   '/vales': typeof AppValesIndexRoute
   '/ventas': typeof AppVentasIndexRoute
 }
@@ -151,11 +191,16 @@ export interface FileRoutesById {
   '/_app/transferencias': typeof AppTransferenciasRoute
   '/_app/': typeof AppIndexRoute
   '/_app/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/_app/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
+  '/_app/compras/nueva': typeof AppComprasNuevaRoute
   '/_app/devoluciones/$returnId': typeof AppDevolucionesReturnIdRoute
+  '/_app/inventario/$productId': typeof AppInventarioProductIdRoute
   '/_app/vales/$voucherId': typeof AppValesVoucherIdRoute
   '/_app/ventas/$saleId': typeof AppVentasSaleIdRoute
   '/_app/catalogo/': typeof AppCatalogoIndexRoute
+  '/_app/compras/': typeof AppComprasIndexRoute
   '/_app/devoluciones/': typeof AppDevolucionesIndexRoute
+  '/_app/inventario/': typeof AppInventarioIndexRoute
   '/_app/vales/': typeof AppValesIndexRoute
   '/_app/ventas/': typeof AppVentasIndexRoute
 }
@@ -170,11 +215,16 @@ export interface FileRouteTypes {
     | '/revision'
     | '/transferencias'
     | '/catalogo/$productId'
+    | '/compras/$purchaseId'
+    | '/compras/nueva'
     | '/devoluciones/$returnId'
+    | '/inventario/$productId'
     | '/vales/$voucherId'
     | '/ventas/$saleId'
     | '/catalogo/'
+    | '/compras/'
     | '/devoluciones/'
+    | '/inventario/'
     | '/vales/'
     | '/ventas/'
   fileRoutesByTo: FileRoutesByTo
@@ -187,11 +237,16 @@ export interface FileRouteTypes {
     | '/transferencias'
     | '/'
     | '/catalogo/$productId'
+    | '/compras/$purchaseId'
+    | '/compras/nueva'
     | '/devoluciones/$returnId'
+    | '/inventario/$productId'
     | '/vales/$voucherId'
     | '/ventas/$saleId'
     | '/catalogo'
+    | '/compras'
     | '/devoluciones'
+    | '/inventario'
     | '/vales'
     | '/ventas'
   id:
@@ -205,11 +260,16 @@ export interface FileRouteTypes {
     | '/_app/transferencias'
     | '/_app/'
     | '/_app/catalogo/$productId'
+    | '/_app/compras/$purchaseId'
+    | '/_app/compras/nueva'
     | '/_app/devoluciones/$returnId'
+    | '/_app/inventario/$productId'
     | '/_app/vales/$voucherId'
     | '/_app/ventas/$saleId'
     | '/_app/catalogo/'
+    | '/_app/compras/'
     | '/_app/devoluciones/'
+    | '/_app/inventario/'
     | '/_app/vales/'
     | '/_app/ventas/'
   fileRoutesById: FileRoutesById
@@ -291,6 +351,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCatalogoProductIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/compras/': {
+      id: '/_app/compras/'
+      path: '/compras'
+      fullPath: '/compras/'
+      preLoaderRoute: typeof AppComprasIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/compras/$purchaseId': {
+      id: '/_app/compras/$purchaseId'
+      path: '/compras/$purchaseId'
+      fullPath: '/compras/$purchaseId'
+      preLoaderRoute: typeof AppComprasPurchaseIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/compras/nueva': {
+      id: '/_app/compras/nueva'
+      path: '/compras/nueva'
+      fullPath: '/compras/nueva'
+      preLoaderRoute: typeof AppComprasNuevaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/devoluciones/': {
       id: '/_app/devoluciones/'
       path: '/devoluciones'
@@ -303,6 +384,20 @@ declare module '@tanstack/react-router' {
       path: '/devoluciones/$returnId'
       fullPath: '/devoluciones/$returnId'
       preLoaderRoute: typeof AppDevolucionesReturnIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inventario/': {
+      id: '/_app/inventario/'
+      path: '/inventario'
+      fullPath: '/inventario/'
+      preLoaderRoute: typeof AppInventarioIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inventario/$productId': {
+      id: '/_app/inventario/$productId'
+      path: '/inventario/$productId'
+      fullPath: '/inventario/$productId'
+      preLoaderRoute: typeof AppInventarioProductIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/vales/': {
@@ -344,11 +439,16 @@ interface AppRouteChildren {
   AppTransferenciasRoute: typeof AppTransferenciasRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCatalogoProductIdRoute: typeof AppCatalogoProductIdRoute
+  AppComprasPurchaseIdRoute: typeof AppComprasPurchaseIdRoute
+  AppComprasNuevaRoute: typeof AppComprasNuevaRoute
   AppDevolucionesReturnIdRoute: typeof AppDevolucionesReturnIdRoute
+  AppInventarioProductIdRoute: typeof AppInventarioProductIdRoute
   AppValesVoucherIdRoute: typeof AppValesVoucherIdRoute
   AppVentasSaleIdRoute: typeof AppVentasSaleIdRoute
   AppCatalogoIndexRoute: typeof AppCatalogoIndexRoute
+  AppComprasIndexRoute: typeof AppComprasIndexRoute
   AppDevolucionesIndexRoute: typeof AppDevolucionesIndexRoute
+  AppInventarioIndexRoute: typeof AppInventarioIndexRoute
   AppValesIndexRoute: typeof AppValesIndexRoute
   AppVentasIndexRoute: typeof AppVentasIndexRoute
 }
@@ -361,11 +461,16 @@ const AppRouteChildren: AppRouteChildren = {
   AppTransferenciasRoute: AppTransferenciasRoute,
   AppIndexRoute: AppIndexRoute,
   AppCatalogoProductIdRoute: AppCatalogoProductIdRoute,
+  AppComprasPurchaseIdRoute: AppComprasPurchaseIdRoute,
+  AppComprasNuevaRoute: AppComprasNuevaRoute,
   AppDevolucionesReturnIdRoute: AppDevolucionesReturnIdRoute,
+  AppInventarioProductIdRoute: AppInventarioProductIdRoute,
   AppValesVoucherIdRoute: AppValesVoucherIdRoute,
   AppVentasSaleIdRoute: AppVentasSaleIdRoute,
   AppCatalogoIndexRoute: AppCatalogoIndexRoute,
+  AppComprasIndexRoute: AppComprasIndexRoute,
   AppDevolucionesIndexRoute: AppDevolucionesIndexRoute,
+  AppInventarioIndexRoute: AppInventarioIndexRoute,
   AppValesIndexRoute: AppValesIndexRoute,
   AppVentasIndexRoute: AppVentasIndexRoute,
 }
