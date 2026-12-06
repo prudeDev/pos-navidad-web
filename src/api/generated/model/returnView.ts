@@ -4,7 +4,7 @@
  * OpenAPI definition
  * OpenAPI spec version: v0
  */
-import type { ItemView } from './itemView';
+import type { ReturnItemView } from './returnItemView';
 import type { VoucherView } from './voucherView';
 
 export interface ReturnView {
@@ -26,6 +26,8 @@ export interface ReturnView {
   authorizationId?: string;
   createdAt?: string;
   cancelledAt?: string;
-  items?: ItemView[];
+  items?: ReturnItemView[];
   voucher?: VoucherView;
+  userName?: string;
+  deviceName?: string;
 }

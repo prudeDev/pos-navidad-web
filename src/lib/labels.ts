@@ -92,3 +92,25 @@ export const authorizationTypes: Record<string, string> = {
   REVIEW_RESOLUTION: 'Resolución de revisión',
   INVENTORY_ADJUSTMENT: 'Ajuste de inventario',
 }
+
+export const returnStatus: Record<string, { label: string; tone: Tone }> = {
+  COMPLETED: { label: 'Completada', tone: 'ok' },
+  IN_REVIEW: { label: 'En revisión', tone: 'warn' },
+  CANCELLED: { label: 'Cancelada', tone: 'neutral' },
+}
+
+export const voucherStatus: Record<string, { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Vigente', tone: 'ok' },
+  ON_HOLD: { label: 'Retenido', tone: 'warn' },
+  EXHAUSTED: { label: 'Agotado', tone: 'neutral' },
+  EXPIRED: { label: 'Vencido', tone: 'neutral' },
+  CANCELLED: { label: 'Anulado', tone: 'bad' },
+}
+
+/** Movimientos de un vale: el signo dice si suma o resta saldo; ref, a qué lleva su referencia. */
+export const voucherMovements: Record<string, { label: string; sign: 1 | -1; ref: 'sale' | 'return' | null }> = {
+  ISSUED: { label: 'Emitido por la devolución', sign: 1, ref: 'return' },
+  REDEEMED: { label: 'Usado en una compra', sign: -1, ref: 'sale' },
+  RESTORED: { label: 'Saldo restituido (venta cancelada)', sign: 1, ref: 'sale' },
+  CANCELLED: { label: 'Anulado', sign: -1, ref: 'return' },
+}

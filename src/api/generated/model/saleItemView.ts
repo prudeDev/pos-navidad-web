@@ -5,12 +5,13 @@
  * OpenAPI spec version: v0
  */
 
-export interface ItemView {
+export interface SaleItemView {
   id?: string;
+  lineNumber?: number;
   productId?: string;
+  presentationId?: string;
   productCode?: string;
   productName?: string;
-  presentationId?: string;
   presentationName?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */
   factor?: string;
@@ -19,7 +20,17 @@ export interface ItemView {
   /** @pattern ^-?\d+(\.\d+)?$ */
   quantityBase?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */
-  unitCost?: string;
+  returnedQuantity?: string;
+  /** @pattern ^-?\d+(\.\d+)?$ */
+  originalUnitPrice?: string;
+  /** @pattern ^-?\d+(\.\d+)?$ */
+  finalUnitPrice?: string;
+  /** @pattern ^-?\d+(\.\d+)?$ */
+  discountAmount?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */
   lineTotal?: string;
+  /** @pattern ^-?\d+(\.\d+)?$ */
+  saleDiscountShare?: string;
+  /** @pattern ^-?\d+(\.\d+)?$ */
+  netLineTotal?: string;
 }

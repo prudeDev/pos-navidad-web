@@ -14,6 +14,10 @@ type Props = {
   amount?: string
   confirmLabel: string
   danger?: boolean
+  /** Campos propios de la acción (por ejemplo, cómo resolver); se muestran antes del PIN. */
+  extra?: ReactNode
+  /** Si los campos propios están completos. */
+  extraReady?: boolean
   onClose: () => void
   /** Recibe la autorización ya aprobada y el motivo; debe ejecutar la acción. */
   onAuthorized: (authorizationId: string, reason: string) => Promise<unknown>
@@ -23,7 +27,7 @@ type Props = {
  * Autorización presencial (§5.5): un supervisor escribe su usuario y PIN. Nadie puede
  * autorizar su propia solicitud, así que en el panel también se necesita a otra persona.
  */
-export function SupervisorAuth({ open, title, description, requestType, entityType, entityId, amount, confirmLabel, danger, onClose, onAuthorized }: Props) {
+export function SupervisorAuth({ open, title, description, requestType, entityType, entityId, amount, confirmLabel, danger, extra, extraReady = true, onClose, onAuthorized }: Props) {
   const [reason, setReason] = useState('')
   const [username, setUsername] = useState('')
   const [pin, setPin] = useState('')
@@ -74,7 +78,7 @@ export function SupervisorAuth({ open, title, description, requestType, entityTy
     }
   }
 
-  const ready = reason.trim() && username.trim() && pin
+  const ready = extraReady && reason.trim() && username.trim() && pin
   return (
     <Modal open={open} title={title} onClose={close}>
       <form
@@ -85,6 +89,7 @@ export function SupervisorAuth({ open, title, description, requestType, entityTy
         }}
       >
         <div className="m-0 text-sm leading-relaxed text-ink-2">{description}</div>
+        {extra}
         <Field label="Motivo" htmlFor="auth-reason">
           <input id="auth-reason" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} className={inputClass} disabled={!!approvedId} autoFocus />
         </Field>
@@ -98,7 +103,7 @@ export function SupervisorAuth({ open, title, description, requestType, entityTy
         </div>
         {approvedId && <Notice tone="ok">Autorización aprobada. Si la acción falló, puedes reintentarla sin volver a pedir el PIN.</Notice>}
         {error && <Notice>{error}</Notice>}
-        <Button type="submit" variant={danger ? 'danger' : 'primary'} busy={busy} disabled={!ready && !approvedId}>
+        <Button type="submit" variant={danger ? 'danger' : 'primary'} busy={busy} disabled={!extraReady || (!ready && !approvedId)}>
           {confirmLabel}
         </Button>
       </form>

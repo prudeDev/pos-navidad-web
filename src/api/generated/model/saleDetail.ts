@@ -5,8 +5,8 @@
  * OpenAPI spec version: v0
  */
 import type { DiscountView } from './discountView';
-import type { ItemView } from './itemView';
 import type { PaymentView } from './paymentView';
+import type { SaleItemView } from './saleItemView';
 import type { SaleSummary } from './saleSummary';
 
 export interface SaleDetail {
@@ -17,7 +17,7 @@ export interface SaleDetail {
   itemDiscountTotal?: string;
   /** @pattern ^-?\d+(\.\d+)?$ */
   saleDiscountTotal?: string;
-  items?: ItemView[];
+  items?: SaleItemView[];
   payments?: PaymentView[];
   discount?: DiscountView;
   cancelledAt?: string;

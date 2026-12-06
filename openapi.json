@@ -721,7 +721,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/AuthorizedRequest"
+                                "$ref": "#/components/schemas/SaleAuthorizedRequest"
                             }
                         }
                     },
@@ -803,7 +803,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/AuthorizedRequest"
+                                "$ref": "#/components/schemas/SaleAuthorizedRequest"
                             }
                         }
                     },
@@ -844,7 +844,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ResolveRequest"
+                                "$ref": "#/components/schemas/ReviewResolveRequest"
                             }
                         }
                     },
@@ -973,7 +973,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ResolveRequest"
+                                "$ref": "#/components/schemas/ReturnResolveRequest"
                             }
                         }
                     },
@@ -1014,7 +1014,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/AuthorizedRequest"
+                                "$ref": "#/components/schemas/ReturnAuthorizedRequest"
                             }
                         }
                     },
@@ -1884,7 +1884,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/MovementView"
+                                        "$ref": "#/components/schemas/CashMovementView"
                                     }
                                 }
                             }
@@ -1924,7 +1924,7 @@
                         "content": {
                             "*/*": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/MovementView"
+                                    "$ref": "#/components/schemas/CashMovementView"
                                 }
                             }
                         }
@@ -2337,8 +2337,7 @@
                         "content": {
                             "*/*": {
                                 "schema": {
-                                    "type": "object",
-                                    "additionalProperties": {}
+                                    "$ref": "#/components/schemas/VoucherDetail"
                                 }
                             }
                         }
@@ -3409,7 +3408,7 @@
                                 "schema": {
                                     "type": "array",
                                     "items": {
-                                        "$ref": "#/components/schemas/MovementView"
+                                        "$ref": "#/components/schemas/InventoryMovementView"
                                     }
                                 }
                             }
@@ -3840,7 +3839,7 @@
                     "items"
                 ]
             },
-            "ItemView": {
+            "PurchaseItemView": {
                 "type": "object",
                 "properties": {
                     "id": {
@@ -3954,7 +3953,7 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ItemView"
+                            "$ref": "#/components/schemas/PurchaseItemView"
                         }
                     }
                 }
@@ -4429,7 +4428,7 @@
                     }
                 }
             },
-            "AuthorizedRequest": {
+            "SaleAuthorizedRequest": {
                 "type": "object",
                 "properties": {
                     "authorizationId": {
@@ -4559,7 +4558,7 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ItemView"
+                            "$ref": "#/components/schemas/SaleItemView"
                         }
                     },
                     "payments": {
@@ -4578,6 +4577,96 @@
                     "cancelAuthorizationId": {
                         "type": "string",
                         "format": "uuid"
+                    }
+                }
+            },
+            "SaleItemView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "lineNumber": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "productId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "presentationId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "productCode": {
+                        "type": "string"
+                    },
+                    "productName": {
+                        "type": "string"
+                    },
+                    "presentationName": {
+                        "type": "string"
+                    },
+                    "factor": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "quantity": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "quantityBase": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "returnedQuantity": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "originalUnitPrice": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "finalUnitPrice": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "discountAmount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "lineTotal": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "saleDiscountShare": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "netLineTotal": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
                     }
                 }
             },
@@ -4708,7 +4797,7 @@
                     "method"
                 ]
             },
-            "ResolveRequest": {
+            "ReviewResolveRequest": {
                 "type": "object",
                 "properties": {
                     "resolution": {
@@ -4785,7 +4874,7 @@
                     }
                 }
             },
-            "Item": {
+            "ReturnItemPayload": {
                 "type": "object",
                 "properties": {
                     "id": {
@@ -4844,7 +4933,7 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/Item"
+                            "$ref": "#/components/schemas/ReturnItemPayload"
                         }
                     },
                     "totalAmount": {
@@ -4888,6 +4977,46 @@
                         "type": "string"
                     },
                     "tokenHash": {
+                        "type": "string"
+                    }
+                }
+            },
+            "ReturnItemView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "saleItemId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "productName": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "quantityBase": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "restock": {
+                        "type": "boolean"
+                    },
+                    "conditionNotes": {
                         "type": "string"
                     }
                 }
@@ -4960,11 +5089,17 @@
                     "items": {
                         "type": "array",
                         "items": {
-                            "$ref": "#/components/schemas/ItemView"
+                            "$ref": "#/components/schemas/ReturnItemView"
                         }
                     },
                     "voucher": {
                         "$ref": "#/components/schemas/VoucherView"
+                    },
+                    "userName": {
+                        "type": "string"
+                    },
+                    "deviceName": {
+                        "type": "string"
                     }
                 }
             },
@@ -5017,6 +5152,53 @@
                         "format": "date-time"
                     }
                 }
+            },
+            "ReturnResolveRequest": {
+                "type": "object",
+                "properties": {
+                    "action": {
+                        "type": "string",
+                        "enum": [
+                            "REASSIGN",
+                            "ACCEPT_LOSS",
+                            "CANCEL"
+                        ]
+                    },
+                    "targetSaleId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "authorizationId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "notes": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "action",
+                    "authorizationId"
+                ]
+            },
+            "ReturnAuthorizedRequest": {
+                "type": "object",
+                "properties": {
+                    "authorizationId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "maxLength": 1000,
+                        "minLength": 0
+                    }
+                },
+                "required": [
+                    "authorizationId"
+                ]
             },
             "CancelRequest": {
                 "type": "object",
@@ -5590,7 +5772,7 @@
                     "type"
                 ]
             },
-            "MovementView": {
+            "CashMovementView": {
                 "type": "object",
                 "properties": {
                     "id": {
@@ -5932,6 +6114,62 @@
                     "username"
                 ]
             },
+            "VoucherDetail": {
+                "type": "object",
+                "properties": {
+                    "voucher": {
+                        "$ref": "#/components/schemas/VoucherView"
+                    },
+                    "movements": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VoucherMovementView"
+                        }
+                    }
+                }
+            },
+            "VoucherMovementView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "movementType": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "balanceBefore": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "balanceAfter": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "referenceId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                }
+            },
             "CatalogChanges": {
                 "type": "object",
                 "properties": {
@@ -6271,6 +6509,58 @@
                     },
                     "active": {
                         "type": "boolean"
+                    }
+                }
+            },
+            "InventoryMovementView": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "movementType": {
+                        "type": "string"
+                    },
+                    "quantityBase": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "balanceBefore": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "balanceAfter": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "sourceType": {
+                        "type": "string"
+                    },
+                    "sourceId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "userId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "deviceId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "notes": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             }
