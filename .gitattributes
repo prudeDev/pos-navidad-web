@@ -1,0 +1,9 @@
+# Saltos de línea LF en el repositorio y en la copia de trabajo, en cualquier sistema.
+# Evita que archivos generados (routeTree.gen.ts, cliente del API) aparezcan como cambiados
+# solo porque se regeneraron con otro fin de línea.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
