@@ -16,6 +16,7 @@ export const Route = createFileRoute('/_app/configuracion')({
 })
 
 type Expiration = { month: number; day: number; time: string; zone: string }
+type Ticket = { businessName: string; returnPolicy: string }
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
 
@@ -50,6 +51,8 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
   const originalExp = data.voucher_expiration as Expiration
   const [values, setValues] = useState(original)
   const [exp, setExp] = useState<Expiration>(originalExp)
+  const originalTicket = data.ticket as Ticket | undefined
+  const [ticket, setTicket] = useState<Ticket | undefined>(originalTicket)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const setSaved = onSaved
@@ -66,8 +69,10 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
   const expValid = exp.day >= 1 && exp.day <= daysInMonth && /^\d{2}:\d{2}(:\d{2})?$/.test(exp.time)
   const changedKeys = numberFields.filter((f) => values[f.key] !== original[f.key]).map((f) => f.key)
   const expChanged = JSON.stringify(exp) !== JSON.stringify(originalExp)
-  const dirty = changedKeys.length > 0 || expChanged
-  const valid = Object.keys(errors).length === 0 && expValid
+  const ticketChanged = JSON.stringify(ticket) !== JSON.stringify(originalTicket)
+  const ticketNameError = ticket && !ticket.businessName.trim() ? 'Escribe el nombre' : undefined
+  const dirty = changedKeys.length > 0 || expChanged || ticketChanged
+  const valid = Object.keys(errors).length === 0 && expValid && !ticketNameError
 
   const save = async () => {
     setSaving(true)
@@ -81,6 +86,7 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
       })
       for (const key of order) await settingsUpdate(key, Number(values[key]))
       if (expChanged) await settingsUpdate('voucher_expiration', { ...exp, time: exp.time.length === 5 ? `${exp.time}:00` : exp.time })
+      if (ticketChanged && ticket) await settingsUpdate('ticket', { businessName: ticket.businessName.trim(), returnPolicy: ticket.returnPolicy.trim() })
       await queryClient.invalidateQueries({ queryKey: getSettingsListQueryKey() })
       setSaved(true)
     } catch (e) {
@@ -144,12 +150,23 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
               Los vales vencen el <strong>{exp.day} de {MONTHS[exp.month - 1]}</strong> a las {exp.time.slice(0, 5)}, hora del centro de México.
             </p>
           </Card>
+          {ticket ? (
+            <Card className="flex flex-col gap-4">
+              <CardTitle title="Ticket" subtitle="Lo que imprimen todos los celulares en el ticket de venta" />
+              <Field label="Nombre del negocio" htmlFor="t-name" error={ticketNameError} hint={`${ticket.businessName.length}/64`}>
+                <input id="t-name" maxLength={64} value={ticket.businessName} onChange={(e) => (setSaved(false), setTicket({ ...ticket, businessName: e.target.value }))} className={inputClass} />
+              </Field>
+              <Field label="Política de devoluciones" htmlFor="t-policy" hint={`Se imprime al final del ticket · ${ticket.returnPolicy.length}/192`}>
+                <textarea id="t-policy" rows={3} maxLength={192} value={ticket.returnPolicy} onChange={(e) => (setSaved(false), setTicket({ ...ticket, returnPolicy: e.target.value }))} className={cx(inputClass, 'h-auto py-2')} />
+              </Field>
+            </Card>
+          ) : null}
         </div>
       </div>
       {!!error && <Notice>{errorMessage(error)}</Notice>}
       <div className="flex flex-wrap items-center justify-end gap-3">
         <span className="mr-auto text-sm text-muted">{dirty ? 'Hay cambios sin guardar' : 'Sin cambios'}</span>
-        <Button variant="white" disabled={!dirty || saving} onClick={() => (setValues(original), setExp(originalExp), setError(null))}>
+        <Button variant="white" disabled={!dirty || saving} onClick={() => (setValues(original), setExp(originalExp), setTicket(originalTicket), setError(null))}>
           Descartar
         </Button>
         <Button busy={saving} disabled={!dirty || !valid} onClick={() => void save()}>
