@@ -18,6 +18,7 @@ const iconPaths = {
   card: 'M3 10h18M5 6h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zM7 15h3',
   tree: 'M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z',
   close: 'M18 6L6 18M6 6l12 12',
+  lock: 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
 } as const
 
 export type IconName = keyof typeof iconPaths

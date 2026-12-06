@@ -22,7 +22,7 @@ const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 
 type NumberKey = 'authorization_ttl_minutes' | 'app_lock_minutes' | 'offline_warning_minutes' | 'offline_max_minutes' | 'max_clock_skew_seconds'
 
 const numberFields: { key: NumberKey; label: string; unit: string; min: number; max: number; hint: string }[] = [
-  { key: 'app_lock_minutes', label: 'Bloqueo por inactividad', unit: 'min', min: 1, max: 240, hint: 'Tras este tiempo sin uso, el celular pide la contraseña otra vez.' },
+  { key: 'app_lock_minutes', label: 'Bloqueo por inactividad', unit: 'min', min: 1, max: 240, hint: 'Tras este tiempo sin uso, el panel y el celular piden la contraseña otra vez.' },
   { key: 'offline_warning_minutes', label: 'Aviso de tiempo sin conexión', unit: 'min', min: 5, max: 1439, hint: 'El celular avisa al vendedor que debe conectarse pronto.' },
   { key: 'offline_max_minutes', label: 'Máximo sin conexión', unit: 'min', min: 15, max: 1440, hint: 'Pasado este tiempo, el celular deja de vender hasta sincronizar.' },
   { key: 'max_clock_skew_seconds', label: 'Diferencia de reloj tolerada', unit: 's', min: 30, max: 3600, hint: 'Si el reloj del celular se aleja más, la venta va a la bandeja de revisión.' },
