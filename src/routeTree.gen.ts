@@ -14,9 +14,11 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAutorizacionesRouteImport } from './routes/_app/autorizaciones'
 import { Route as AppCajaRouteImport } from './routes/_app/caja'
+import { Route as AppCuentaRouteImport } from './routes/_app/cuenta'
 import { Route as AppDispositivosRouteImport } from './routes/_app/dispositivos'
 import { Route as AppRevisionRouteImport } from './routes/_app/revision'
 import { Route as AppTransferenciasRouteImport } from './routes/_app/transferencias'
+import { Route as AppUsuariosRouteImport } from './routes/_app/usuarios'
 import { Route as AppCatalogoIndexRouteImport } from './routes/_app/catalogo/index'
 import { Route as AppCatalogoProductIdRouteImport } from './routes/_app/catalogo/$productId'
 import { Route as AppComprasIndexRouteImport } from './routes/_app/compras/index'
@@ -55,6 +57,11 @@ const AppCajaRoute = AppCajaRouteImport.update({
   path: '/caja',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCuentaRoute = AppCuentaRouteImport.update({
+  id: '/cuenta',
+  path: '/cuenta',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDispositivosRoute = AppDispositivosRouteImport.update({
   id: '/dispositivos',
   path: '/dispositivos',
@@ -68,6 +75,11 @@ const AppRevisionRoute = AppRevisionRouteImport.update({
 const AppTransferenciasRoute = AppTransferenciasRouteImport.update({
   id: '/transferencias',
   path: '/transferencias',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUsuariosRoute = AppUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCatalogoIndexRoute = AppCatalogoIndexRouteImport.update({
@@ -141,9 +153,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/autorizaciones': typeof AppAutorizacionesRoute
   '/caja': typeof AppCajaRoute
+  '/cuenta': typeof AppCuentaRoute
   '/dispositivos': typeof AppDispositivosRoute
   '/revision': typeof AppRevisionRoute
   '/transferencias': typeof AppTransferenciasRoute
+  '/usuarios': typeof AppUsuariosRoute
   '/catalogo/$productId': typeof AppCatalogoProductIdRoute
   '/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
   '/compras/nueva': typeof AppComprasNuevaRoute
@@ -162,9 +176,11 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/autorizaciones': typeof AppAutorizacionesRoute
   '/caja': typeof AppCajaRoute
+  '/cuenta': typeof AppCuentaRoute
   '/dispositivos': typeof AppDispositivosRoute
   '/revision': typeof AppRevisionRoute
   '/transferencias': typeof AppTransferenciasRoute
+  '/usuarios': typeof AppUsuariosRoute
   '/': typeof AppIndexRoute
   '/catalogo/$productId': typeof AppCatalogoProductIdRoute
   '/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
@@ -186,9 +202,11 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/autorizaciones': typeof AppAutorizacionesRoute
   '/_app/caja': typeof AppCajaRoute
+  '/_app/cuenta': typeof AppCuentaRoute
   '/_app/dispositivos': typeof AppDispositivosRoute
   '/_app/revision': typeof AppRevisionRoute
   '/_app/transferencias': typeof AppTransferenciasRoute
+  '/_app/usuarios': typeof AppUsuariosRoute
   '/_app/': typeof AppIndexRoute
   '/_app/catalogo/$productId': typeof AppCatalogoProductIdRoute
   '/_app/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
@@ -211,9 +229,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/autorizaciones'
     | '/caja'
+    | '/cuenta'
     | '/dispositivos'
     | '/revision'
     | '/transferencias'
+    | '/usuarios'
     | '/catalogo/$productId'
     | '/compras/$purchaseId'
     | '/compras/nueva'
@@ -232,9 +252,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/autorizaciones'
     | '/caja'
+    | '/cuenta'
     | '/dispositivos'
     | '/revision'
     | '/transferencias'
+    | '/usuarios'
     | '/'
     | '/catalogo/$productId'
     | '/compras/$purchaseId'
@@ -255,9 +277,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/autorizaciones'
     | '/_app/caja'
+    | '/_app/cuenta'
     | '/_app/dispositivos'
     | '/_app/revision'
     | '/_app/transferencias'
+    | '/_app/usuarios'
     | '/_app/'
     | '/_app/catalogo/$productId'
     | '/_app/compras/$purchaseId'
@@ -316,6 +340,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCajaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/cuenta': {
+      id: '/_app/cuenta'
+      path: '/cuenta'
+      fullPath: '/cuenta'
+      preLoaderRoute: typeof AppCuentaRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/dispositivos': {
       id: '/_app/dispositivos'
       path: '/dispositivos'
@@ -335,6 +366,13 @@ declare module '@tanstack/react-router' {
       path: '/transferencias'
       fullPath: '/transferencias'
       preLoaderRoute: typeof AppTransferenciasRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/usuarios': {
+      id: '/_app/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof AppUsuariosRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/catalogo/': {
@@ -434,9 +472,11 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAutorizacionesRoute: typeof AppAutorizacionesRoute
   AppCajaRoute: typeof AppCajaRoute
+  AppCuentaRoute: typeof AppCuentaRoute
   AppDispositivosRoute: typeof AppDispositivosRoute
   AppRevisionRoute: typeof AppRevisionRoute
   AppTransferenciasRoute: typeof AppTransferenciasRoute
+  AppUsuariosRoute: typeof AppUsuariosRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCatalogoProductIdRoute: typeof AppCatalogoProductIdRoute
   AppComprasPurchaseIdRoute: typeof AppComprasPurchaseIdRoute
@@ -456,9 +496,11 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAutorizacionesRoute: AppAutorizacionesRoute,
   AppCajaRoute: AppCajaRoute,
+  AppCuentaRoute: AppCuentaRoute,
   AppDispositivosRoute: AppDispositivosRoute,
   AppRevisionRoute: AppRevisionRoute,
   AppTransferenciasRoute: AppTransferenciasRoute,
+  AppUsuariosRoute: AppUsuariosRoute,
   AppIndexRoute: AppIndexRoute,
   AppCatalogoProductIdRoute: AppCatalogoProductIdRoute,
   AppComprasPurchaseIdRoute: AppComprasPurchaseIdRoute,

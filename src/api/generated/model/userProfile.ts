@@ -14,4 +14,5 @@ export interface UserProfile {
   permissions?: string[];
   /** @pattern ^-?\d+(\.\d+)?$ */
   maxDiscountPercent?: string;
+  hasPin?: boolean;
 }
