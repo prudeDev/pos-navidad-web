@@ -1,0 +1,161 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { useState } from 'react'
+import { getSettingsListQueryKey, settingsUpdate, useSettingsList } from '@/api/generated/settings-controller/settings-controller'
+import { errorMessage } from '@/api/http'
+import { session } from '@/auth/session'
+import { Page } from '@/components/Page'
+import { Button, Card, CardTitle, Field, inputClass, Notice, selectClass, Skeleton } from '@/components/ui'
+import { cx } from '@/lib/cx'
+
+export const Route = createFileRoute('/_app/configuracion')({
+  beforeLoad: () => {
+    if (!session.can('SETTINGS_MANAGE')) throw redirect({ to: '/' })
+  },
+  component: SettingsPage,
+})
+
+type Expiration = { month: number; day: number; time: string; zone: string }
+
+const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+
+type NumberKey = 'authorization_ttl_minutes' | 'app_lock_minutes' | 'offline_warning_minutes' | 'offline_max_minutes' | 'max_clock_skew_seconds'
+
+const numberFields: { key: NumberKey; label: string; unit: string; min: number; max: number; hint: string }[] = [
+  { key: 'app_lock_minutes', label: 'Bloqueo por inactividad', unit: 'min', min: 1, max: 240, hint: 'Tras este tiempo sin uso, el celular pide la contraseña otra vez.' },
+  { key: 'offline_warning_minutes', label: 'Aviso de tiempo sin conexión', unit: 'min', min: 5, max: 1439, hint: 'El celular avisa al vendedor que debe conectarse pronto.' },
+  { key: 'offline_max_minutes', label: 'Máximo sin conexión', unit: 'min', min: 15, max: 1440, hint: 'Pasado este tiempo, el celular deja de vender hasta sincronizar.' },
+  { key: 'max_clock_skew_seconds', label: 'Diferencia de reloj tolerada', unit: 's', min: 30, max: 3600, hint: 'Si el reloj del celular se aleja más, la venta va a la bandeja de revisión.' },
+  { key: 'authorization_ttl_minutes', label: 'Vigencia de una autorización', unit: 'min', min: 1, max: 120, hint: 'Tiempo para usar el PIN de un supervisor antes de que caduque.' },
+]
+
+function SettingsPage() {
+  const settings = useSettingsList()
+  const [saved, setSaved] = useState(false)
+  if (settings.isPending) return <Page title="Configuración">{<Skeleton className="h-96 rounded-3xl" />}</Page>
+  if (settings.error || !settings.data) return <Page title="Configuración">{<Notice>{errorMessage(settings.error)}</Notice>}</Page>
+  const data = settings.data as Record<string, unknown>
+  // Se rearma al guardar para partir siempre de lo que quedó en el servidor.
+  return (
+    <Page title="Configuración" subtitle="Reglas de operación de la tienda y de los celulares">
+      {saved && <Notice tone="ok">Configuración guardada. Los celulares la reciben en su siguiente sincronización.</Notice>}
+      <SettingsForm key={JSON.stringify(data)} data={data} onSaved={setSaved} />
+    </Page>
+  )
+}
+
+function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSaved: (saved: boolean) => void }) {
+  const queryClient = useQueryClient()
+  const original = Object.fromEntries(numberFields.map((f) => [f.key, String(data[f.key] ?? '')])) as Record<NumberKey, string>
+  const originalExp = data.voucher_expiration as Expiration
+  const [values, setValues] = useState(original)
+  const [exp, setExp] = useState<Expiration>(originalExp)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<unknown>(null)
+  const setSaved = onSaved
+
+  const errors: Partial<Record<NumberKey, string>> = {}
+  for (const f of numberFields) {
+    const v = values[f.key]
+    if (!/^\d+$/.test(v) || Number(v) < f.min || Number(v) > f.max) errors[f.key] = `Entre ${f.min} y ${f.max}`
+  }
+  if (!errors.offline_warning_minutes && !errors.offline_max_minutes && Number(values.offline_warning_minutes) >= Number(values.offline_max_minutes)) {
+    errors.offline_warning_minutes = 'Debe ser menor que el máximo sin conexión'
+  }
+  const daysInMonth = new Date(2024, exp.month, 0).getDate()
+  const expValid = exp.day >= 1 && exp.day <= daysInMonth && /^\d{2}:\d{2}(:\d{2})?$/.test(exp.time)
+  const changedKeys = numberFields.filter((f) => values[f.key] !== original[f.key]).map((f) => f.key)
+  const expChanged = JSON.stringify(exp) !== JSON.stringify(originalExp)
+  const dirty = changedKeys.length > 0 || expChanged
+  const valid = Object.keys(errors).length === 0 && expValid
+
+  const save = async () => {
+    setSaving(true)
+    setError(null)
+    try {
+      // Si el máximo sube, va primero para que el aviso nuevo quepa debajo; si baja, primero el aviso.
+      const raisingMax = Number(values.offline_max_minutes) > Number(original.offline_max_minutes)
+      const order = [...changedKeys].sort((a, b) => {
+        const rank = (k: NumberKey) => (k === 'offline_max_minutes' ? (raisingMax ? 0 : 2) : k === 'offline_warning_minutes' ? 1 : 1)
+        return rank(a) - rank(b)
+      })
+      for (const key of order) await settingsUpdate(key, Number(values[key]))
+      if (expChanged) await settingsUpdate('voucher_expiration', { ...exp, time: exp.time.length === 5 ? `${exp.time}:00` : exp.time })
+      await queryClient.invalidateQueries({ queryKey: getSettingsListQueryKey() })
+      setSaved(true)
+    } catch (e) {
+      setError(e)
+      await queryClient.invalidateQueries({ queryKey: getSettingsListQueryKey() })
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const numberField = (key: NumberKey) => {
+    const f = numberFields.find((x) => x.key === key)!
+    return (
+      <Field key={key} label={`${f.label} (${f.unit})`} htmlFor={`s-${key}`} hint={f.hint} error={errors[key]}>
+        <input
+          id={`s-${key}`}
+          inputMode="numeric"
+          value={values[key]}
+          onChange={(e) => (setSaved(false), setValues((v) => ({ ...v, [key]: e.target.value.replace(/\D/g, '') })))}
+          className={cx(inputClass, 'tabular max-w-40', values[key] !== original[key] && 'ring-1 ring-amber-ring')}
+        />
+      </Field>
+    )
+  }
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start gap-5">
+        <Card className="flex flex-[1_1_320px] flex-col gap-4">
+          <CardTitle title="Celulares y sesiones" subtitle="Cuánto pueden trabajar sin conexión y cuándo se bloquean" />
+          {numberField('app_lock_minutes')}
+          {numberField('offline_warning_minutes')}
+          {numberField('offline_max_minutes')}
+          {numberField('max_clock_skew_seconds')}
+        </Card>
+        <div className="flex flex-[1_1_320px] flex-col gap-5">
+          <Card className="flex flex-col gap-4">
+            <CardTitle title="Autorizaciones" />
+            {numberField('authorization_ttl_minutes')}
+          </Card>
+          <Card className="flex flex-col gap-4">
+            <CardTitle title="Vencimiento de vales" subtitle="Todos los vales del año vencen el mismo día" />
+            <div className="grid grid-cols-[1fr_auto_auto] gap-3">
+              <Field label="Mes" htmlFor="v-month">
+                <select id="v-month" value={exp.month} onChange={(e) => (setSaved(false), setExp({ ...exp, month: Number(e.target.value) }))} className={selectClass}>
+                  {MONTHS.map((m, i) => (
+                    <option key={m} value={i + 1}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Día" htmlFor="v-day" error={exp.day >= 1 && exp.day <= daysInMonth ? undefined : `1 a ${daysInMonth}`}>
+                <input id="v-day" inputMode="numeric" value={exp.day || ''} onChange={(e) => (setSaved(false), setExp({ ...exp, day: Number(e.target.value.replace(/\D/g, '')) }))} className={cx(inputClass, 'tabular w-20')} />
+              </Field>
+              <Field label="Hora" htmlFor="v-time">
+                <input id="v-time" type="time" step={1} value={exp.time} onChange={(e) => (setSaved(false), setExp({ ...exp, time: e.target.value }))} className={cx(inputClass, 'tabular w-36')} />
+              </Field>
+            </div>
+            <p className="m-0 text-sm text-ink-2">
+              Los vales vencen el <strong>{exp.day} de {MONTHS[exp.month - 1]}</strong> a las {exp.time.slice(0, 5)}, hora del centro de México.
+            </p>
+          </Card>
+        </div>
+      </div>
+      {!!error && <Notice>{errorMessage(error)}</Notice>}
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <span className="mr-auto text-sm text-muted">{dirty ? 'Hay cambios sin guardar' : 'Sin cambios'}</span>
+        <Button variant="white" disabled={!dirty || saving} onClick={() => (setValues(original), setExp(originalExp), setError(null))}>
+          Descartar
+        </Button>
+        <Button busy={saving} disabled={!dirty || !valid} onClick={() => void save()}>
+          Guardar configuración
+        </Button>
+      </div>
+    </>
+  )
+}

@@ -3110,6 +3110,67 @@
                 }
             }
         },
+        "/api/v1/reports/export": {
+            "get": {
+                "tags": [
+                    "report-controller"
+                ],
+                "operationId": "reportExport",
+                "parameters": [
+                    {
+                        "name": "report",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "SALES",
+                                "TOP_PRODUCTS",
+                                "PAYMENT_METHODS",
+                                "PROFIT",
+                                "RECEIVABLES",
+                                "DISCOUNTS",
+                                "PURCHASES",
+                                "RETURNS_AND_VOUCHERS",
+                                "CASH_SESSIONS",
+                                "ALL"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/reports/discounts": {
             "get": {
                 "tags": [

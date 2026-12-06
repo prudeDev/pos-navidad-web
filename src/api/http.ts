@@ -48,3 +48,29 @@ export function errorMessage(error: unknown): string {
   if (error instanceof TypeError) return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
   return 'Ocurrió un error inesperado.'
 }
+
+/**
+ * Descarga un archivo del API (por ejemplo, un reporte en Excel) con la sesión actual y lo guarda
+ * con el nombre que manda el servidor en Content-Disposition.
+ */
+export async function downloadFile(url: string, fallbackName: string): Promise<void> {
+  let response = await send(url, {})
+  if (response.status === 401 && session.accessToken()) {
+    if (await session.refresh()) response = await send(url, {})
+  }
+  if (response.status === 401) session.expire()
+  if (!response.ok) {
+    const text = await response.text()
+    throw new ApiError(response.status, text ? (JSON.parse(text) as Record<string, unknown>) : {})
+  }
+  const disposition = response.headers.get('Content-Disposition') ?? ''
+  const name = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)?.[1] ?? fallbackName
+  const href = URL.createObjectURL(await response.blob())
+  const a = document.createElement('a')
+  a.href = href
+  a.download = decodeURIComponent(name)
+  document.body.append(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(href), 10_000)
+}

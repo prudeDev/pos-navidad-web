@@ -77,6 +77,8 @@ export * from './reportCashSessionsParams';
 export * from './reportCostHistory200Item';
 export * from './reportDiscounts200Item';
 export * from './reportDiscountsParams';
+export * from './reportExportParams';
+export * from './reportExportReport';
 export * from './reportPaymentMethods200Item';
 export * from './reportPaymentMethodsParams';
 export * from './reportProfit200Item';
