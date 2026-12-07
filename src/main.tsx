@@ -3,8 +3,11 @@ import { createRouter, RouterProvider } from '@tanstack/react-router'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ApiError } from '@/api/http'
+import { initMonitoring, rootErrorHandlers } from '@/lib/monitoring'
 import { routeTree } from './routeTree.gen'
 import './index.css'
+
+initMonitoring()
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -23,7 +26,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById('root')!, rootErrorHandlers).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />

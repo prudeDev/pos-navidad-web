@@ -6,6 +6,13 @@ Panel web de supervisión del sistema POS de Navidad: tablero del día, caja y c
 
 React 19 · TypeScript · Vite 8 · TanStack Router y Query · Tailwind CSS 4 · React Hook Form + Zod · Orval · Vitest
 
+## Errores (Sentry)
+
+El panel manda sus errores a Sentry solo en builds de producción con `VITE_SENTRY_DSN` (opcional:
+`VITE_SENTRY_ENVIRONMENT`, `VITE_RELEASE`). No se envían datos personales (§17.6): ni usuario (solo su id),
+cookies, encabezados, cuerpos, parámetros de URL, breadcrumbs de consola o de clics; además se filtran
+tokens, contraseñas, PIN y referencias en cualquier dato.
+
 ## Comandos
 
 ```bash
