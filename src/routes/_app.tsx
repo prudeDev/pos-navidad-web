@@ -7,6 +7,7 @@ import { useSalePendingTransfers } from '@/api/generated/sale-controller/sale-co
 import { session } from '@/auth/session'
 import { useIdleLock } from '@/auth/useIdleLock'
 import { useCan, useSession } from '@/auth/useSession'
+import { identify } from '@/lib/monitoring'
 import { Icon } from '@/components/icons'
 import { LockScreen } from '@/components/LockScreen'
 
@@ -45,6 +46,7 @@ function AppLayout() {
   const settings = useSettingsList({ query: { enabled: !!user, staleTime: 5 * 60_000 } })
   const lockMinutes = Number((settings.data as Record<string, unknown> | undefined)?.app_lock_minutes ?? 20)
   useIdleLock(lockMinutes, !!user)
+  useEffect(() => identify(user?.id), [user?.id])
 
   const initials = (user?.fullName ?? user?.username ?? '?')
     .split(/\s+/)
