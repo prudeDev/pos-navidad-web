@@ -28,7 +28,8 @@ import type {
   ReturnPayload,
   ReturnResolveRequest,
   ReturnSearchParams,
-  ReturnView
+  ReturnView,
+  ReturnableSale
 } from '../model';
 
 import { apiFetch } from '../../http';
@@ -458,6 +459,99 @@ export function useReturnGet<TData = Awaited<ReturnType<typeof returnGet>>, TErr
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getReturnGetQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getReturnReturnableUrl = (folio: string,) => {
+
+
+
+
+  return `/api/v1/returns/sale/${folio}`
+}
+
+export const returnReturnable = async (folio: string, options?: Parameters<typeof apiFetch>[1]): Promise<ReturnableSale> => {
+
+  return apiFetch<ReturnableSale>(getReturnReturnableUrl(folio),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getReturnReturnableQueryKey = (folio: string,) => {
+    return [
+    `/api/v1/returns/sale/${folio}`
+    ] as const;
+    }
+
+
+export const getReturnReturnableQueryOptions = <TData = Awaited<ReturnType<typeof returnReturnable>>, TError = unknown>(folio: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof returnReturnable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReturnReturnableQueryKey(folio);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof returnReturnable>>> = ({ signal }) => returnReturnable(folio, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: folio !== null && folio !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof returnReturnable>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReturnReturnableQueryResult = NonNullable<Awaited<ReturnType<typeof returnReturnable>>>
+export type ReturnReturnableQueryError = unknown
+
+
+export function useReturnReturnable<TData = Awaited<ReturnType<typeof returnReturnable>>, TError = unknown>(
+ folio: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof returnReturnable>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof returnReturnable>>,
+          TError,
+          Awaited<ReturnType<typeof returnReturnable>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReturnReturnable<TData = Awaited<ReturnType<typeof returnReturnable>>, TError = unknown>(
+ folio: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof returnReturnable>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof returnReturnable>>,
+          TError,
+          Awaited<ReturnType<typeof returnReturnable>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReturnReturnable<TData = Awaited<ReturnType<typeof returnReturnable>>, TError = unknown>(
+ folio: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof returnReturnable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReturnReturnable<TData = Awaited<ReturnType<typeof returnReturnable>>, TError = unknown>(
+ folio: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof returnReturnable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReturnReturnableQueryOptions(folio,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

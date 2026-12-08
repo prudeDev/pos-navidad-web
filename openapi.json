@@ -2438,6 +2438,17 @@
                         }
                     },
                     {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Busca por folio, vendedor o importe exacto",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100,
+                            "minLength": 0
+                        }
+                    },
+                    {
                         "name": "status",
                         "in": "query",
                         "required": false,
@@ -2494,6 +2505,16 @@
                     {
                         "name": "balanceDue",
                         "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "pendingTransfer",
+                        "in": "query",
+                        "description": "Solo ventas con una transferencia por confirmar",
                         "required": false,
                         "schema": {
                             "type": "boolean",
@@ -2762,6 +2783,36 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ReturnView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/returns/sale/{folio}": {
+            "get": {
+                "tags": [
+                    "return-controller"
+                ],
+                "operationId": "returnReturnable",
+                "parameters": [
+                    {
+                        "name": "folio",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReturnableSale"
                                 }
                             }
                         }
@@ -4774,6 +4825,12 @@
                     },
                     "settlement": {
                         "$ref": "#/components/schemas/Settlement"
+                    },
+                    "paymentMethods": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 }
             },
@@ -6403,6 +6460,96 @@
                     "totalPages": {
                         "type": "integer",
                         "format": "int32"
+                    }
+                }
+            },
+            "ReturnableItem": {
+                "type": "object",
+                "properties": {
+                    "saleItemId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "lineNumber": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "productName": {
+                        "type": "string"
+                    },
+                    "presentationName": {
+                        "type": "string"
+                    },
+                    "quantity": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "returnedQuantity": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "returnedAmount": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "netLineTotal": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    }
+                }
+            },
+            "ReturnableSale": {
+                "type": "object",
+                "properties": {
+                    "saleId": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "folio": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "userName": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "transferPending": {
+                        "type": "boolean"
+                    },
+                    "cashRefundLimit": {
+                        "type": "string",
+                        "format": "decimal",
+                        "example": "150.00",
+                        "pattern": "^-?\\d+(\\.\\d+)?$"
+                    },
+                    "returnsUntil": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReturnableItem"
+                        }
                     }
                 }
             },

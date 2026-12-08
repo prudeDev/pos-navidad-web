@@ -7,6 +7,12 @@
 
 export type SaleSearchParams = {
   folio?: string;
+  /**
+   * Busca por folio, vendedor o importe exacto
+   * @minLength 0
+   * @maxLength 100
+   */
+  q?: string;
   /** @pattern COMPLETED|CANCELLED */
   status?: string;
   userId?: string;
@@ -15,6 +21,8 @@ export type SaleSearchParams = {
   from?: string;
   to?: string;
   balanceDue?: boolean;
+  /** Solo ventas con una transferencia por confirmar */
+  pendingTransfer?: boolean;
   page?: number;
   size?: number;
 };
