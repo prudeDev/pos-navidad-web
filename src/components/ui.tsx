@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { moneyParts, type Amount } from '@/lib/money'
@@ -154,4 +155,62 @@ export function Modal({ open, title, onClose, children }: { open: boolean; title
       {open && children}
     </dialog>
   )
+}
+
+type StatTo = '/' | '/ventas' | '/transferencias' | '/caja' | '/reportes' | '/devoluciones' | '/vales'
+
+/**
+ * Tarjeta de cifra clave de la fila superior de cada vista. La primera va en verde (hero), las demás en
+ * blanco; el monto en ámbar marca dinero que aún no está confirmado.
+ */
+export function StatCard({
+  label,
+  value,
+  money: isMoney = true,
+  note,
+  hero,
+  tone,
+  to,
+  linkLabel,
+}: {
+  label: string
+  value: Amount | number
+  money?: boolean
+  note?: ReactNode
+  hero?: boolean
+  tone?: 'amber'
+  to?: StatTo
+  linkLabel?: string
+}) {
+  return (
+    <section className={cx('flex min-w-0 flex-col gap-1.5 rounded-3xl p-[18px]', hero ? 'card-hero' : 'bg-white')}>
+      <div className="flex items-start justify-between gap-2">
+        <h2 className={cx('m-0 text-[13px] font-semibold', hero ? 'text-white/90' : 'text-ink-2')}>{label}</h2>
+        {to && (
+          <Link
+            to={to}
+            aria-label={linkLabel ?? label}
+            className={cx('flex size-7 flex-none items-center justify-center rounded-full', hero ? 'bg-white text-pine-deep' : 'border border-ink/70 text-ink hover:bg-soft')}
+          >
+            <Icon name="arrow" size={14} />
+          </Link>
+        )}
+      </div>
+      {isMoney ? (
+        <BigAmount
+          value={value as Amount}
+          className={cx('text-[32px] leading-none', tone === 'amber' && 'text-amber')}
+          centsClass={cx('text-[18px] font-semibold', hero ? 'text-white/70' : tone === 'amber' ? 'text-amber/70' : 'text-faint')}
+        />
+      ) : (
+        <span className={cx('tabular text-[32px] leading-none font-extrabold tracking-tight', tone === 'amber' && 'text-amber')}>{value}</span>
+      )}
+      {note && <span className={cx('text-[11.5px] leading-snug', hero ? 'text-white/80' : 'text-muted')}>{note}</span>}
+    </section>
+  )
+}
+
+/** Etiqueta de estado compacta (Completada, Por confirmar…), siempre con texto. */
+export function Tag({ tone, children }: { tone: Exclude<Tone, 'solid'>; children: ReactNode }) {
+  return <span className={cx('inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold whitespace-nowrap', tones[tone])}>{children}</span>
 }

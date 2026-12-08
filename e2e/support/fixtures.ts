@@ -47,6 +47,8 @@ export { expect }
 export async function openSale(page: Page, folio: string) {
   await openMenu(page, 'Ventas', 'Lista de ventas')
   await page.getByLabel('Buscar folio', { exact: true }).fill(folio)
+  // La búsqueda pasa a la URL tras una pausa; si se abre la venta antes, esa navegación tardía regresa a la lista.
+  await expect(page).toHaveURL(new RegExp(`folio=${folio}`))
   await expect(async () => {
     await page.getByRole('link', { name: new RegExp(folio) }).click({ timeout: 2_000 })
     await expect(page).toHaveURL(/\/ventas\/[0-9a-f-]{36}/, { timeout: 2_000 })
