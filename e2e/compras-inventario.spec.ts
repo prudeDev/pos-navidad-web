@@ -1,11 +1,11 @@
 import { unique } from './support/env'
-import { expect, test } from './support/fixtures'
+import { expect, test, openMenu } from './support/fixtures'
 
 test('una compra recibida sube la existencia y un conteo la corrige', async ({ admin, api }) => {
   const product = await api.createProduct()
   const supplier = unique('Proveedor e2e ')
 
-  await admin.getByRole('link', { name: 'Compras', exact: true }).click()
+  await openMenu(admin, 'Mercancía', 'Compras')
   await admin.getByRole('button', { name: '+ Agregar' }).click()
   const dialog = admin.locator('dialog[open]')
   await dialog.getByLabel('Nombre').fill(supplier)

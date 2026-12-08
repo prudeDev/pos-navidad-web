@@ -247,7 +247,7 @@ function GroupRows({ saving, title, codes, roles, describe, has, was, locked, to
         })}
       </tr>
       {codes.map((code) => (
-        <tr key={code} className="border-t border-[#eef0ee] hover:bg-[#fafbfa]">
+        <tr key={code} className="border-t border-line hover:bg-[#fafbfa]">
           <th scope="row" className="sticky left-0 z-[1] bg-white py-2 pr-3 pl-2 text-left font-normal">
             {describe(code)}
           </th>

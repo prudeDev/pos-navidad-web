@@ -92,7 +92,7 @@ export function PurchaseEditor({ initial, busy, error, submitLabel, onSubmit }: 
                   const cost = parseAmount(l.unitCost)
                   const amount = lineValid(l) ? dec(l.quantity).times(dec(cost!)) : null
                   return (
-                    <tr key={l.key} className="border-t border-[#eef0ee] align-top">
+                    <tr key={l.key} className="border-t border-line align-top">
                       <td className="py-2.5 pr-2">
                         <span className="flex flex-col">
                           <span className="font-bold">{l.productName}</span>

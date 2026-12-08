@@ -55,7 +55,7 @@ function TransfersPage() {
     <Page
       title={
         <>
-          Transferencias <span className="font-normal text-[#6b736e]">por confirmar</span>
+          Transferencias <span className="font-normal text-faint">por confirmar</span>
         </>
       }
       subtitle="Revisa en la app del banco que el dinero llegó antes de confirmar"

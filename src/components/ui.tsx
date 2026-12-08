@@ -35,13 +35,15 @@ export function BigAmount({ value, className, centsClass = 'font-medium text-fai
   )
 }
 
-type Variant = 'primary' | 'dark' | 'soft' | 'white' | 'danger'
+type Variant = 'primary' | 'dark' | 'soft' | 'white' | 'danger' | 'outline' | 'cream'
 const variants: Record<Variant, string> = {
   primary: 'bg-pine text-white hover:bg-pine-dark',
-  dark: 'bg-ink text-white hover:bg-black',
+  dark: 'bg-pine-deep text-white hover:bg-black',
   soft: 'bg-soft text-ink hover:bg-line',
   white: 'bg-white text-ink hover:bg-soft',
-  danger: 'bg-red-soft text-red-ink hover:bg-[#f6d0cc]',
+  danger: 'bg-red text-white hover:bg-red-ink',
+  outline: 'border border-pine bg-transparent text-pine hover:bg-pine-wash',
+  cream: 'bg-frame text-pine-deep hover:bg-white',
 }
 
 export function Button({ variant = 'primary', className, busy, children, disabled, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; busy?: boolean }) {
@@ -121,7 +123,7 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
 }
 
 export const inputClass =
-  'h-12 w-full rounded-full border border-[#dde1dd] bg-frame px-[18px] text-base text-ink placeholder:text-faint focus:border-pine focus:bg-white focus:outline-none'
+  'h-12 w-full rounded-full border border-line bg-white px-[18px] text-base text-ink placeholder:text-faint focus:border-pine focus:outline-none'
 
 export const selectClass = `${inputClass} h-11 cursor-pointer`
 

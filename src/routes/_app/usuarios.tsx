@@ -121,7 +121,7 @@ function Users() {
               </thead>
               <tbody>
                 {rows.map((u) => (
-                  <tr key={u.id} className="border-t border-[#eef0ee] align-middle">
+                  <tr key={u.id} className="border-t border-line align-middle">
                     <td className="py-2.5 pr-2">
                       <span className="flex flex-col">
                         <span className={cx('font-bold', !u.active && 'text-muted')}>{u.fullName}</span>

@@ -1,9 +1,9 @@
 import { TEST_PASSWORD, unique } from './support/env'
-import { expect, signIn, test } from './support/fixtures'
+import { expect, signIn, test, openMenu } from './support/fixtures'
 
 test('el admin da de alta a un vendedor, que no puede entrar a reportes', async ({ admin, browser }) => {
   const username = unique('vend')
-  await admin.getByRole('link', { name: 'Usuarios y roles' }).click()
+  await openMenu(admin, 'Administración', 'Usuarios y roles')
   await admin.getByRole('button', { name: '+ Nuevo usuario' }).click()
   const dialog = admin.locator('dialog[open]')
   await dialog.getByLabel('Usuario').fill(username)
@@ -22,7 +22,7 @@ test('el admin da de alta a un vendedor, que no puede entrar a reportes', async 
 })
 
 test('la matriz de permisos protege al administrador y descarta cambios', async ({ admin }) => {
-  await admin.getByRole('link', { name: 'Usuarios y roles' }).click()
+  await openMenu(admin, 'Administración', 'Usuarios y roles')
   await admin.getByRole('button', { name: 'Matriz de permisos' }).or(admin.getByRole('radio', { name: 'Matriz de permisos' })).first().click()
   const box = (permission: string, role: string) => admin.getByRole('row', { name: new RegExp(permission) }).getByRole('checkbox', { name: new RegExp(role) })
   await expect(box('Administrar usuarios y roles', 'Administrador')).toBeDisabled()

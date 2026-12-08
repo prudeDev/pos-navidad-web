@@ -120,7 +120,7 @@ function AuthorizationsPage() {
                 {rows.map((a) => {
                   const st = state(a)
                   return (
-                    <tr key={a.id} className="border-t border-[#eef0ee] align-top">
+                    <tr key={a.id} className="border-t border-line align-top">
                       <td className="tabular py-2.5 pr-2 whitespace-nowrap text-ink-2">
                         {businessDay(new Date(a.createdAt!)) === today ? 'Hoy' : businessDay(new Date(a.createdAt!))} {clock(a.createdAt)}
                       </td>

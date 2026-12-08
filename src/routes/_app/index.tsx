@@ -28,7 +28,7 @@ function Dashboard() {
     <Page
       title={
         <>
-          {greeting()}, <span className="font-normal text-[#6b736e]">{firstName}</span>
+          {greeting()}, <span className="font-normal text-faint">{firstName}</span>
         </>
       }
       actions={

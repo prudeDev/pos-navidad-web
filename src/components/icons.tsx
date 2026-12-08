@@ -19,6 +19,18 @@ const iconPaths = {
   tree: 'M12 2l5 7h-3l4 6h-4l3 5H7l3-5H6l4-6H7z',
   close: 'M18 6L6 18M6 6l12 12',
   lock: 'M5 11h14v10H5zM8 11V7a4 4 0 018 0v4',
+  receipt: 'M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4',
+  wallet: 'M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2zM3 7l2-3h11l1 3M16 13h2',
+  user: 'M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z',
+  login: 'M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3',
+  chevronDown: 'M6 9l6 6 6-6',
+  chevronRight: 'M9 6l6 6-6 6',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  check: 'M5 12l5 5L20 7',
+  swap: 'M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7',
+  download: 'M12 3v12M7 10l5 5 5-5M4 21h16',
 } as const
 
 export type IconName = keyof typeof iconPaths
