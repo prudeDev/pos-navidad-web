@@ -1,32 +1,37 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/plus-jakarta-sans';
 
-/* Tokens del diseño aprobado (lienzo "Panel web POS Navidad"). */
+/* Tokens del rediseño navideño (vistas v2): verde pino, rojo arándano y dorado sobre crema. */
 @theme {
-  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Consolas', monospace;
 
-  --color-canvas: #e9eae8;
-  --color-frame: #f4f5f3;
-  --color-ink: #17201b;
-  --color-ink-2: #3b443f;
-  --color-muted: #5f6863;
-  --color-faint: #7a827d;
-  --color-line: #e2e5e2;
-  --color-soft: #f1f3f1;
+  --color-canvas: #e8e3d8;
+  --color-frame: #f6f3ec;
+  --color-ink: #1c1f1b;
+  --color-ink-2: #3a3f39;
+  --color-muted: #6b6f66;
+  --color-faint: #8c8f86;
+  --color-line: #e6e0d4;
+  --color-soft: #efeae0;
 
-  --color-pine: #1e7a4a;
-  --color-pine-dark: #155c37;
-  --color-pine-soft: #ddf0e4;
-  --color-pine-wash: #eaf4ee;
+  --color-pine: #1f6e4a;
+  --color-pine-dark: #155438;
+  --color-pine-deep: #0f3d2e;
+  --color-pine-soft: #d9ebdf;
+  --color-pine-wash: #e8f2ec;
 
-  --color-amber: #c25e00;
-  --color-amber-ring: #d98a1c;
-  --color-amber-soft: #fde8d7;
-  --color-amber-ink: #8a3b00;
+  --color-gold: #c8962e;
+  --color-gold-soft: #f7ebcf;
 
-  --color-red: #b3261e;
-  --color-red-soft: #fbe3e1;
-  --color-red-ink: #8c1d16;
+  --color-amber: #a9620d;
+  --color-amber-ring: #d39a3a;
+  --color-amber-soft: #fbe9cf;
+  --color-amber-ink: #8a4b06;
+
+  --color-red: #a3242a;
+  --color-red-soft: #f6dedd;
+  --color-red-ink: #8a1c22;
 }
 
 @layer base {
@@ -45,5 +50,27 @@
   }
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  /* Tarjeta verde con degradado (cifra principal de cada vista). */
+  .card-hero {
+    background: linear-gradient(135deg, #2a8a5c 0%, var(--color-pine) 45%, var(--color-pine-deep) 100%);
+    color: #fff;
+  }
+  /* Fondo verde oscuro con arcos finos, como la portada y las tarjetas de acción. */
+  .card-deep {
+    background-color: var(--color-pine-deep);
+    background-image: repeating-radial-gradient(circle at 100% 0%, transparent 0 22px, rgb(255 255 255 / 0.06) 22px 23px);
+    color: #fff;
+  }
+  /* Franja de bastón de caramelo en rojo, blanco y verde. */
+  .candy-stripe {
+    background: repeating-linear-gradient(-45deg, var(--color-red) 0 10px, #fff 10px 20px, var(--color-pine) 20px 30px, #fff 30px 40px);
+  }
+  /* Rayado para barras vacías o montos aún sin confirmar. */
+  .hatch {
+    background: repeating-linear-gradient(-45deg, #ece5d6 0 4px, #f8f4ec 4px 8px);
   }
 }

@@ -99,7 +99,7 @@ function PurchasesPage() {
                     {rows.map((p) => {
                       const st = purchaseStatus[p.status ?? ''] ?? { label: p.status, tone: 'neutral' as const }
                       return (
-                        <tr key={p.id} className="border-t border-[#eef0ee] hover:bg-frame">
+                        <tr key={p.id} className="border-t border-line hover:bg-frame">
                           <td className="py-2.5 pr-2">
                             <Link to="/compras/$purchaseId" params={{ purchaseId: p.id! }} className="flex flex-col text-ink">
                               <span className="font-bold underline-offset-2 hover:underline">{p.folio}</span>
@@ -161,7 +161,7 @@ function Suppliers() {
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {list.map((s) => (
-            <li key={s.id} className="flex items-center justify-between gap-2 border-t border-[#eef0ee] py-2 text-sm first:border-t-0">
+            <li key={s.id} className="flex items-center justify-between gap-2 border-t border-line py-2 text-sm first:border-t-0">
               <span className="flex flex-col">
                 <span className={s.active ? 'font-semibold' : 'text-muted line-through'}>{s.name}</span>
                 {(s.phone || s.email) && <span className="text-xs text-muted">{[s.phone, s.email].filter(Boolean).join(' · ')}</span>}

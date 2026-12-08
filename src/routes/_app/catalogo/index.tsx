@@ -121,7 +121,7 @@ function CatalogPage() {
                     {rows.map((p) => {
                       const base = p.presentations?.find((x) => x.base)
                       return (
-                        <tr key={p.id} className="border-t border-[#eef0ee] hover:bg-frame">
+                        <tr key={p.id} className="border-t border-line hover:bg-frame">
                           <td className="py-2.5 pr-2">
                             <Link to="/catalogo/$productId" params={{ productId: p.id! }} className="flex flex-col text-ink">
                               <span className="font-bold underline-offset-2 hover:underline">
@@ -202,7 +202,7 @@ function Categories({ categories, canManage }: { categories: CategoryView[]; can
       ) : (
         <ul className="m-0 flex list-none flex-col p-0">
           {categories.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-2 border-t border-[#eef0ee] py-2 text-sm first:border-t-0">
+            <li key={c.id} className="flex items-center justify-between gap-2 border-t border-line py-2 text-sm first:border-t-0">
               <span className={c.active ? 'font-semibold' : 'text-muted line-through'}>{c.name}</span>
               {canManage && (
                 <button

@@ -100,7 +100,7 @@ function InventoryPage() {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.productId} className="border-t border-[#eef0ee] hover:bg-frame">
+                  <tr key={r.productId} className="border-t border-line hover:bg-frame">
                     <td className="py-2.5 pr-2">
                       <Link to="/inventario/$productId" params={{ productId: r.productId! }} className="flex flex-col text-ink">
                         <span className="font-bold underline-offset-2 hover:underline">

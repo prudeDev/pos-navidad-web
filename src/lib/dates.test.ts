@@ -1,4 +1,4 @@
-import { addDays, ago, businessDay, weekdayLabel } from './dates'
+import { addDays, ago, businessDay, daysToChristmasEve, weekdayLabel } from './dates'
 
 describe('dates', () => {
   it('usa el día de negocio de la Ciudad de México', () => {
@@ -21,5 +21,13 @@ describe('dates', () => {
     expect(ago('2026-12-04T17:57:00Z', now)).toBe('hace 3 min')
     expect(ago('2026-12-04T15:19:00Z', now)).toBe('hace 2 h 41 min')
     expect(ago(null, now)).toBe('sin registro')
+  })
+})
+
+describe('daysToChristmasEve', () => {
+  it('cuenta los días hasta el 24 y pasa al año siguiente después', () => {
+    expect(daysToChristmasEve('2026-12-08')).toBe(16)
+    expect(daysToChristmasEve('2026-12-24')).toBe(0)
+    expect(daysToChristmasEve('2026-12-25')).toBe(364)
   })
 })

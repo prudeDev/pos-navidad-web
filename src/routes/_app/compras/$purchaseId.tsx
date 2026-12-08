@@ -40,7 +40,7 @@ function PurchasePage() {
     <Page
       title={
         <>
-          Compra <span className="font-normal text-[#6b736e]">{p.folio}</span>
+          Compra <span className="font-normal text-faint">{p.folio}</span>
         </>
       }
       subtitle={`${p.supplierName ?? 'Sin proveedor'} · ${p.purchasedAt ? businessDay(new Date(p.purchasedAt)) : ''}`}
@@ -133,7 +133,7 @@ function ReadOnly({ purchase: p }: { purchase: PurchaseView }) {
           </thead>
           <tbody>
             {p.items?.map((i) => (
-              <tr key={i.id} className="border-t border-[#eef0ee]">
+              <tr key={i.id} className="border-t border-line">
                 <td className="py-2.5 pr-2">
                   <Link to="/inventario/$productId" params={{ productId: i.productId! }} className="flex flex-col text-ink">
                     <span className="font-bold underline-offset-2 hover:underline">{i.productName}</span>

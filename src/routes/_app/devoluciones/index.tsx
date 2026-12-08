@@ -96,7 +96,7 @@ function ReturnsPage() {
                 {rows.map((r) => {
                   const st = returnStatus[r.status ?? ''] ?? { label: r.status, tone: 'neutral' as const }
                   return (
-                    <tr key={r.id} className="border-t border-[#eef0ee] hover:bg-frame">
+                    <tr key={r.id} className="border-t border-line hover:bg-frame">
                       <td className="py-2.5 pr-2">
                         <Link to="/devoluciones/$returnId" params={{ returnId: r.id! }} className="flex items-center gap-2.5 text-ink">
                           <span className="flex size-[34px] flex-none items-center justify-center rounded-full bg-pine-wash text-xs font-extrabold text-pine-dark">{initialsOf(r.userName)}</span>

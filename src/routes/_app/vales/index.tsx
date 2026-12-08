@@ -102,7 +102,7 @@ function VouchersPage() {
                 {rows.map((v) => {
                   const st = voucherStatus[v.status ?? ''] ?? { label: v.status, tone: 'neutral' as const }
                   return (
-                    <tr key={v.id} className="border-t border-[#eef0ee] hover:bg-frame">
+                    <tr key={v.id} className="border-t border-line hover:bg-frame">
                       <td className="py-2.5 pr-2">
                         <Link to="/vales/$voucherId" params={{ voucherId: v.id! }} className="font-bold text-ink underline-offset-2 hover:underline">
                           {v.folio}

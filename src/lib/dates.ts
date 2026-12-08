@@ -46,3 +46,11 @@ export function greeting(at: Date = new Date()): string {
   if (hour < 19) return 'Buenas tardes'
   return 'Buenas noches'
 }
+
+/** Días que faltan para Nochebuena (24 de diciembre) desde una fecha de negocio; 0 ese mismo día. */
+export function daysToChristmasEve(day: string = businessDay()): number {
+  const year = Number(day.slice(0, 4))
+  let target = `${year}-12-24`
+  if (day > target) target = `${year + 1}-12-24`
+  return Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000)
+}

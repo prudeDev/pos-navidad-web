@@ -22,9 +22,9 @@ export function LockScreen({ locked }: { locked: Locked }) {
   const [busy, setBusy] = useState(false)
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-[32px] bg-white p-8 text-center shadow-sm">
-        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-pine-soft text-pine-dark">
+    <main className="card-deep flex min-h-screen items-center justify-center p-6">
+      <div className="flex w-full max-w-[400px] flex-col gap-5 rounded-3xl bg-frame p-8 text-center text-ink shadow-xl">
+        <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-gold text-ink">
           <Icon name="lock" size={24} />
         </span>
         <div className="flex flex-col gap-1">

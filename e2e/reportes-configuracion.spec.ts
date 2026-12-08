@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test } from './support/fixtures'
+import { expect, test, openMenu } from './support/fixtures'
 
 test('el reporte de ventas muestra la venta y se descarga en Excel', async ({ admin, api }) => {
   const product = await api.createProduct()
@@ -19,7 +19,7 @@ test('el reporte de ventas muestra la venta y se descarga en Excel', async ({ ad
 })
 
 test('la configuración no deja guardar un aviso sin conexión mayor que el máximo', async ({ admin }) => {
-  await admin.getByRole('link', { name: 'Configuración' }).click()
+  await openMenu(admin, 'Administración', 'Configuración')
   const warning = admin.getByLabel(/Aviso de tiempo sin conexión/)
   const max = Number(await admin.getByLabel(/Máximo sin conexión/).inputValue())
   await warning.fill(String(max + 10))

@@ -83,7 +83,7 @@ function ProductStockPage() {
                   {rows.map((m) => {
                     const q = dec(m.quantityBase)
                     return (
-                      <tr key={m.id} className="border-t border-[#eef0ee] align-top">
+                      <tr key={m.id} className="border-t border-line align-top">
                         <td className="tabular py-2.5 pr-2 whitespace-nowrap text-ink-2">
                           {businessDay(new Date(m.createdAt!))} {clock(m.createdAt)}
                         </td>

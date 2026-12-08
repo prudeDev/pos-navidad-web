@@ -33,7 +33,7 @@ function VoucherDetailPage() {
     <Page
       title={
         <>
-          Vale <span className="font-normal text-[#6b736e]">{v.folio}</span>
+          Vale <span className="font-normal text-faint">{v.folio}</span>
         </>
       }
       subtitle={`Emitido el ${v.issuedAt ? businessDay(new Date(v.issuedAt)) : '—'}${v.expiresAt ? ` · vence el ${businessDay(new Date(v.expiresAt))}` : ''}`}
@@ -82,7 +82,7 @@ function VoucherDetailPage() {
                   {movements.map((m) => {
                     const kind = voucherMovements[m.movementType ?? ''] ?? { label: m.movementType, sign: 1, ref: null }
                     return (
-                      <tr key={m.id} className="border-t border-[#eef0ee]">
+                      <tr key={m.id} className="border-t border-line">
                         <td className="tabular py-2.5 pr-2 whitespace-nowrap text-ink-2">
                           {businessDay(new Date(m.createdAt!))} {clock(m.createdAt)}
                         </td>

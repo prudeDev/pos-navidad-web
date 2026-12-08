@@ -51,7 +51,7 @@ function SaleDetailPage() {
     <Page
       title={
         <>
-          Venta <span className="font-normal text-[#6b736e]">{s.folio}</span>
+          Venta <span className="font-normal text-faint">{s.folio}</span>
         </>
       }
       subtitle={`${businessDay(new Date(s.createdAt!))} a las ${clock(s.createdAt)} · ${s.userName}${device ? ` · ${device.deviceName}` : ''}`}
@@ -92,7 +92,7 @@ function SaleDetailPage() {
               </thead>
               <tbody>
                 {d.items?.map((i) => (
-                  <tr key={i.id} className="border-t border-[#eef0ee]">
+                  <tr key={i.id} className="border-t border-line">
                     <td className="py-2.5 pr-2">
                       <span className="flex flex-col">
                         <span className="font-bold">{i.productName}</span>
@@ -131,7 +131,7 @@ function SaleDetailPage() {
               {d.payments?.map((p) => {
                 const st = paymentStatus[p.status ?? ''] ?? { label: p.status, tone: 'neutral' as const }
                 return (
-                  <li key={p.id} className="flex items-start justify-between gap-3 border-t border-[#eef0ee] py-2.5 first:border-t-0">
+                  <li key={p.id} className="flex items-start justify-between gap-3 border-t border-line py-2.5 first:border-t-0">
                     <span className="flex flex-col gap-0.5">
                       <span className="text-sm font-bold">{paymentMethods[p.method ?? ''] ?? p.method}</span>
                       <span className="text-xs text-muted">

@@ -1,4 +1,4 @@
-import { expect, openSale, test } from './support/fixtures'
+import { expect, openSale, test, openMenu } from './support/fixtures'
 
 test('una venta que sube el celular aparece en el panel con su detalle', async ({ admin, api }) => {
   const product = await api.createProduct()
@@ -17,7 +17,7 @@ test('una transferencia se confirma desde el panel', async ({ admin, api }) => {
   const device = await api.device()
   const sale = await device.sell(session, product.presentationId, 1, '350.00', { method: 'TRANSFER', amount: '350.00' })
 
-  await admin.getByRole('link', { name: /Transferencias/ }).click()
+  await openMenu(admin, 'Ventas', /Transferencias/)
   await admin.getByRole('button', { name: new RegExp(sale.folio) }).click()
   await expect(admin.getByRole('heading', { name: `Venta ${sale.folio}` })).toBeVisible()
   await admin.getByRole('button', { name: 'Confirmar: el dinero llegó' }).click()

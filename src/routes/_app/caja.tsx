@@ -93,9 +93,9 @@ function CashPage() {
 }
 
 function FormulaRow({ op, label, value, tone }: { op: string; label: string; value: string | undefined; tone: 'plus' | 'minus' | 'base' }) {
-  const sign = { plus: 'bg-pine-soft text-pine-dark', minus: 'bg-amber-soft text-amber-ink', base: 'bg-[#eef0ee] text-ink-2' }[tone]
+  const sign = { plus: 'bg-pine-soft text-pine-dark', minus: 'bg-amber-soft text-amber-ink', base: 'bg-soft text-ink-2' }[tone]
   return (
-    <div className="flex justify-between gap-3 border-b border-[#eef0ee] px-1 py-2.5 text-sm last:border-b-0">
+    <div className="flex justify-between gap-3 border-b border-line px-1 py-2.5 text-sm last:border-b-0">
       <span className="flex items-center gap-2.5">
         <span aria-hidden="true" className={cx('flex size-6 items-center justify-center rounded-full text-sm font-extrabold', sign)}>
           {op}
@@ -274,7 +274,7 @@ function Movements({ sessionId }: { sessionId: string }) {
             </thead>
             <tbody>
               {rows.map((m) => (
-                <tr key={m.id} className="border-t border-[#eef0ee]">
+                <tr key={m.id} className="border-t border-line">
                   <td className="py-2.5 pr-2">
                     <span className="flex flex-col">
                       <span className="font-bold">{movementLabels[m.movementType ?? ''] ?? m.movementType}</span>

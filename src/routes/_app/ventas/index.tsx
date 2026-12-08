@@ -126,7 +126,7 @@ function SalesPage() {
                   const state = saleState(sale)
                   const due = sale.status === 'COMPLETED' ? dec(sale.settlement?.balanceDue) : dec(0)
                   return (
-                    <tr key={sale.id} className="border-t border-[#eef0ee] hover:bg-frame">
+                    <tr key={sale.id} className="border-t border-line hover:bg-frame">
                       <td className="py-2.5 pr-2">
                         <Link to="/ventas/$saleId" params={{ saleId: sale.id! }} className="flex items-center gap-2.5 text-ink">
                           <span className="flex size-[34px] flex-none items-center justify-center rounded-full bg-pine-wash text-xs font-extrabold text-pine-dark">{initialsOf(sale.userName)}</span>

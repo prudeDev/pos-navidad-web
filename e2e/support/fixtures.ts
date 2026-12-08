@@ -11,6 +11,14 @@ export async function signIn(page: Page, username = ADMIN_USER, password = ADMIN
   await expect(page).not.toHaveURL(/\/login/)
 }
 
+/** Abre una opción del menú lateral, desplegando antes su sección si está cerrada. */
+export async function openMenu(page: Page, section: string, item: string | RegExp) {
+  const menu = page.getByRole('navigation', { name: 'Menú' })
+  const toggle = menu.getByRole('button', { name: new RegExp(`^${section}`) })
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
+  await menu.getByRole('link', { name: item, exact: typeof item === 'string' }).click()
+}
+
 type Fixtures = {
   /** API como administrador, para preparar datos. */
   api: Api
@@ -37,8 +45,8 @@ export { expect }
 
 /** Abre una venta desde la lista buscando su folio (la lista se refresca mientras se escribe). */
 export async function openSale(page: Page, folio: string) {
-  await page.getByRole('link', { name: 'Ventas', exact: true }).click()
-  await page.getByLabel('Buscar folio').fill(folio)
+  await openMenu(page, 'Ventas', 'Lista de ventas')
+  await page.getByLabel('Buscar folio', { exact: true }).fill(folio)
   await expect(async () => {
     await page.getByRole('link', { name: new RegExp(folio) }).click({ timeout: 2_000 })
     await expect(page).toHaveURL(/\/ventas\/[0-9a-f-]{36}/, { timeout: 2_000 })

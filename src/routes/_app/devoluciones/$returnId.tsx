@@ -43,7 +43,7 @@ function ReturnDetailPage() {
     <Page
       title={
         <>
-          Devolución <span className="font-normal text-[#6b736e]">{r.folio}</span>
+          Devolución <span className="font-normal text-faint">{r.folio}</span>
         </>
       }
       subtitle={`${businessDay(new Date(r.createdAt!))} a las ${clock(r.createdAt)} · ${r.userName ?? ''}${r.deviceName ? ` · ${r.deviceName}` : ''}`}
@@ -94,7 +94,7 @@ function ReturnDetailPage() {
               </thead>
               <tbody>
                 {r.items?.map((i) => (
-                  <tr key={i.id} className="border-t border-[#eef0ee] align-top">
+                  <tr key={i.id} className="border-t border-line align-top">
                     <td className="py-2.5 pr-2">
                       <span className="flex flex-col">
                         <span className="font-bold">{i.productName}</span>

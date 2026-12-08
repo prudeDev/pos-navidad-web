@@ -12,7 +12,7 @@ export function Segmented<T extends string>({ label, value, options, onChange }:
             type="button"
             aria-pressed={value === v}
             onClick={() => onChange(v)}
-            className={cx('h-9 cursor-pointer rounded-full px-3.5 text-sm font-bold whitespace-nowrap', value === v ? 'bg-pine text-white' : 'text-ink-2 hover:bg-line')}
+            className={cx('h-9 cursor-pointer rounded-full px-3.5 text-sm font-bold whitespace-nowrap', value === v ? 'bg-pine-deep text-white' : 'text-ink-2 hover:bg-line')}
           >
             {text}
           </button>

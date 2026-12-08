@@ -242,7 +242,7 @@ function DataTable({ columns, rows, totals = true, empty = 'Sin datos en este pe
         </thead>
         <tbody>
           {rows.map((r, i) => (
-            <tr key={i} className="border-t border-[#eef0ee]">
+            <tr key={i} className="border-t border-line">
               {columns.map((c, j) => (
                 <td key={c.key} className={cx('p-2', j === 0 && 'pl-0 font-semibold', right(c) && 'tabular text-right')}>
                   {cell(c, r, max)}
