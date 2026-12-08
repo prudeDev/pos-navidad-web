@@ -19,4 +19,5 @@ export interface SaleSummary {
   late?: boolean;
   createdAt?: string;
   settlement?: Settlement;
+  paymentMethods?: string[];
 }

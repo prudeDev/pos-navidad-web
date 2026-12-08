@@ -98,6 +98,8 @@ export * from './reportTopProductsParams';
 export * from './resetPasswordRequest';
 export * from './result';
 export * from './resultStatus';
+export * from './returnableItem';
+export * from './returnableSale';
 export * from './returnAuthorizedRequest';
 export * from './returnItemPayload';
 export * from './returnItemView';
