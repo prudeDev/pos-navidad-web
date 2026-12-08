@@ -28,7 +28,10 @@ const rail: RailItem[][] = [
 
 const railButton = 'flex size-12 items-center justify-center rounded-full'
 
-/** Título grande, acciones a la derecha y, debajo, la barra de módulos junto al contenido. */
+/**
+ * Título grande, acciones a la derecha y, debajo, la barra de módulos junto al contenido.
+ * En escritorio la barra se queda fija al bajar por la página; en celular se desliza de lado sin barra de scroll.
+ */
 export function Page({ title, subtitle, actions, children }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: (s) => s.location.pathname })
@@ -43,7 +46,7 @@ export function Page({ title, subtitle, actions, children }: { title: ReactNode;
       </div>
 
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
-        <nav aria-label="Módulos" className="flex gap-4 overflow-x-auto md:w-16 md:flex-none md:flex-col md:overflow-visible">
+        <nav aria-label="Módulos" className="flex gap-4 overflow-x-auto [scrollbar-width:none] md:sticky md:top-6 md:max-h-[calc(100dvh-3rem)] md:w-16 md:flex-none md:flex-col md:overflow-x-visible md:overflow-y-auto">
           {rail.map((group, i) => (
             <div key={i} className="flex gap-1.5 rounded-[32px] bg-white p-2 md:flex-col">
               {group.map((item) =>
