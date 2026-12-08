@@ -1,4 +1,4 @@
-import { addDays, ago, businessDay, daysToChristmasEve, weekdayLabel } from './dates'
+import { addDays, ago, businessDay, daysToChristmasEve, elapsedClock, longDate, weekdayLabel } from './dates'
 
 describe('dates', () => {
   it('usa el día de negocio de la Ciudad de México', () => {
@@ -29,5 +29,16 @@ describe('daysToChristmasEve', () => {
     expect(daysToChristmasEve('2026-12-08')).toBe(16)
     expect(daysToChristmasEve('2026-12-24')).toBe(0)
     expect(daysToChristmasEve('2026-12-25')).toBe(364)
+  })
+})
+
+describe('longDate y elapsedClock', () => {
+  it('escribe la fecha larga en la hora de México', () => {
+    expect(longDate(new Date('2026-12-08T18:00:00Z'))).toBe('Martes 8 de diciembre')
+  })
+  it('cuenta horas, minutos y segundos desde la apertura', () => {
+    const from = '2026-12-08T06:26:00Z'
+    expect(elapsedClock(from, Date.parse('2026-12-08T19:57:47Z'))).toBe('13:31:47')
+    expect(elapsedClock(from, Date.parse('2026-12-08T06:00:00Z'))).toBe('00:00:00')
   })
 })

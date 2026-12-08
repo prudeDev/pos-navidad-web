@@ -54,3 +54,19 @@ export function daysToChristmasEve(day: string = businessDay()): number {
   if (day > target) target = `${year + 1}-12-24`
   return Math.round((Date.parse(`${target}T00:00:00Z`) - Date.parse(`${day}T00:00:00Z`)) / 86_400_000)
 }
+
+const longDay = new Intl.DateTimeFormat('es-MX', { timeZone: BUSINESS_ZONE, weekday: 'long', day: 'numeric', month: 'long' })
+
+/** "Martes 8 de diciembre", en la hora del negocio. */
+export function longDate(at: Date = new Date()): string {
+  const text = longDay.format(at).replace(',', '')
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+/** Tiempo transcurrido como reloj "13:31:47" (las horas pueden pasar de 24). */
+export function elapsedClock(fromIso: string | null | undefined, now: number = Date.now()): string {
+  if (!fromIso) return '—'
+  const total = Math.max(0, Math.floor((now - Date.parse(fromIso)) / 1000))
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
+}
