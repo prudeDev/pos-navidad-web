@@ -1,7 +1,7 @@
 import { cx } from '@/lib/cx'
 import { useQueryClient } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
-import { useState } from 'react'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState, type ReactNode } from 'react'
 import {
   getCashCurrentQueryKey,
   getCashListQueryKey,
@@ -15,12 +15,13 @@ import {
 } from '@/api/generated/cash-controller/cash-controller'
 import { useDeviceList } from '@/api/generated/device-controller/device-controller'
 import type { MovementRequestType, SessionSummary } from '@/api/generated/model'
+import { useSalePendingTransfers } from '@/api/generated/sale-controller/sale-controller'
 import { ApiError, errorMessage } from '@/api/http'
 import { useCan } from '@/auth/useSession'
 import { DeviceRing } from '@/components/DeviceRing'
 import { Page } from '@/components/Page'
-import { BigAmount, Button, Card, CardTitle, Field, inputClass, Modal, Notice, Pill, Skeleton } from '@/components/ui'
-import { clock } from '@/lib/dates'
+import { BigAmount, Button, Card, CardTitle, Field, inputClass, Modal, Notice, Pill, Skeleton, StatCard } from '@/components/ui'
+import { ago, clock } from '@/lib/dates'
 import { deviceTone } from '@/lib/labels'
 import { dec, money, parseAmount } from '@/lib/money'
 
@@ -42,7 +43,8 @@ function CashPage() {
   const current = useCashCurrent({ query: { refetchInterval: REFRESH } })
   const list = useCashList({ limit: 8 }, { query: { refetchInterval: REFRESH } })
   const canOperate = useCan('CASH_OPERATE')
-  const [moveOpen, setMoveOpen] = useState(false)
+  const [moveType, setMoveType] = useState<MovementRequestType | null>(null)
+  const [count, setCount] = useState<BillCount>({})
   const noSession = current.error instanceof ApiError && current.error.status === 404
   // Tras el cierre provisional la consulta responde 404, pero React Query conserva el dato anterior.
   const s = noSession ? undefined : current.data
@@ -51,14 +53,28 @@ function CashPage() {
 
   return (
     <Page
-      title="Caja y cortes"
-      subtitle={s ? `Abierta hoy a las ${clock(s.openedAt)} · ${s.salesCount === 1 ? '1 venta' : `${s.salesCount ?? 0} ventas`}` : noSession ? 'No hay una caja abierta' : undefined}
+      title="Caja y corte"
+      subtitle={
+        s
+          ? `Caja compartida · abierta hoy a las ${clock(s.openedAt)} · ${s.salesCount === 1 ? '1 venta' : `${s.salesCount ?? 0} ventas`}`
+          : noSession
+            ? 'No hay una caja abierta'
+            : undefined
+      }
       actions={
         s &&
         canOperate && (
-          <Button variant="white" onClick={() => setMoveOpen(true)}>
-            + Registrar movimiento
-          </Button>
+          <>
+            <Button className="h-10" onClick={() => setMoveType('CASH_IN')}>
+              + Entrada
+            </Button>
+            <Button variant="outline" className="h-10" onClick={() => setMoveType('CASH_OUT')}>
+              − Retiro
+            </Button>
+            <Button variant="outline" className="h-10" onClick={() => setMoveType('EXPENSE')}>
+              − Gasto
+            </Button>
+          </>
         )
       }
     >
@@ -70,15 +86,16 @@ function CashPage() {
         <Skeleton className="h-96 rounded-3xl" />
       ) : s ? (
         <>
-          <div className="flex flex-wrap items-start gap-5">
-            <ExpectedCard s={s} />
-            <div className="flex flex-[2_1_300px] flex-col gap-5">
-              {canOperate && <CountCard s={s} />}
-              <DevicesCard />
-            </div>
+          <ExpectedStats s={s} />
+          <div className="grid items-start gap-4 lg:grid-cols-[1.75fr_1fr]">
+            {canOperate && <BillCountCard count={count} onChange={setCount} />}
+            <BeforeCloseCard s={s} />
           </div>
-          <Movements sessionId={s.id!} />
-          {s.id && <MovementModal open={moveOpen} sessionId={s.id} onClose={() => setMoveOpen(false)} />}
+          <div className="grid items-start gap-4 lg:grid-cols-[1.75fr_1fr]">
+            <Movements sessionId={s.id!} />
+            {canOperate && <CloseCard s={s} count={count} onClosed={() => setCount({})} hasProvisional={provisional.length > 0} />}
+          </div>
+          {s.id && <MovementModal type={moveType} onType={setMoveType} sessionId={s.id} onClose={() => setMoveType(null)} />}
         </>
       ) : noSession ? (
         <div className="flex flex-wrap items-start gap-5">
@@ -92,90 +109,262 @@ function CashPage() {
   )
 }
 
-function FormulaRow({ op, label, value, tone }: { op: string; label: string; value: string | undefined; tone: 'plus' | 'minus' | 'base' }) {
-  const sign = { plus: 'bg-pine-soft text-pine-dark', minus: 'bg-amber-soft text-amber-ink', base: 'bg-soft text-ink-2' }[tone]
+/**
+ * Las cuatro cifras de arriba. Juntas explican el esperado: fondo + ventas en efectivo + entradas − retiros − gastos
+ * − reembolsos ± ajustes. Lo que se cobró por transferencia o con vale no entra al cajón.
+ */
+function ExpectedStats({ s }: { s: SessionSummary }) {
+  const adjustments = dec(s.adjustments)
+  const outs = dec(s.cashOut).plus(dec(s.expenses))
+  const away = dec(s.transfersConfirmed).plus(dec(s.transfersPending)).plus(dec(s.storeCredit))
+  const pending = !dec(s.transfersPending).isZero()
   return (
-    <div className="flex justify-between gap-3 border-b border-line px-1 py-2.5 text-sm last:border-b-0">
-      <span className="flex items-center gap-2.5">
-        <span aria-hidden="true" className={cx('flex size-6 items-center justify-center rounded-full text-sm font-extrabold', sign)}>
-          {op}
-        </span>
-        <span>
-          <span className="sr-only">{tone === 'minus' ? 'menos ' : tone === 'plus' ? 'más ' : ''}</span>
-          {label}
-        </span>
-      </span>
-      <span className="tabular font-bold">{money(value)}</span>
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-4">
+      <StatCard hero label="Debe haber en el cajón" value={s.expectedNow} note="Se actualiza cada 20 s" />
+      <StatCard
+        label="Fondo inicial"
+        value={s.openingAmount}
+        note={
+          <>
+            Entradas {money(s.cashIn)} · retiros y gastos {money(outs.toFixed(2))}
+            {!adjustments.isZero() && ` · ajustes ${money(adjustments.toFixed(2), { signed: true })}`}
+          </>
+        }
+      />
+      <StatCard label="Ventas en efectivo" value={s.cashPayments} note={`Reembolsos en efectivo ${money(s.refunds)}`} />
+      <StatCard
+        label="Fuera del cajón"
+        value={away.toFixed(2)}
+        tone={pending ? 'amber' : undefined}
+        note={
+          <>
+            Transferencias {pending ? `por confirmar ${money(s.transfersPending)} · confirmadas ` : ''}
+            {money(s.transfersConfirmed)} · vales {money(s.storeCredit)}
+          </>
+        }
+      />
     </div>
   )
 }
 
-function ExpectedCard({ s }: { s: SessionSummary }) {
-  const adjustments = dec(s.adjustments)
+/** Piezas contadas por denominación; `coins` es el importe en otras monedas. */
+type BillCount = Partial<Record<string, string>>
+
+const BILLS: { key: string; label: string; value: number }[] = [
+  { key: '1000', label: '$1,000', value: 1000 },
+  { key: '500', label: '$500', value: 500 },
+  { key: '200', label: '$200', value: 200 },
+  { key: '100', label: '$100', value: 100 },
+  { key: '50', label: '$50', value: 50 },
+  { key: '20', label: '$20', value: 20 },
+  { key: '10', label: 'Monedas $10', value: 10 },
+]
+
+const pieces = (raw: string | undefined) => (raw && /^\d+$/.test(raw) ? Number(raw) : 0)
+
+/** Total contado, o null si todavía no se escribe nada o hay un importe mal escrito. */
+function countedTotal(count: BillCount): string | null {
+  const touched = Object.values(count).some((v) => v && v.trim() !== '')
+  if (!touched) return null
+  const coins = count.coins?.trim() ? parseAmount(count.coins) : '0'
+  if (coins === null) return null
+  return BILLS.reduce((sum, b) => sum.plus(dec(pieces(count[b.key]) * b.value)), dec(coins)).toFixed(2)
+}
+
+function BillCountCard({ count, onChange }: { count: BillCount; onChange: (c: BillCount) => void }) {
+  const set = (key: string, value: string) => onChange({ ...count, [key]: value })
+  const badCoins = !!count.coins?.trim() && parseAmount(count.coins) === null
   return (
-    <Card className="flex flex-[3_1_380px] flex-col gap-3.5">
-      <CardTitle title="Efectivo esperado" subtitle="Cómo se llega a la cifra del cajón" />
-      <div className="flex flex-wrap items-end justify-between gap-2.5 rounded-[18px] bg-pine p-[18px] text-white">
-        <div className="flex flex-col gap-1">
-          <span className="text-[13px] font-semibold opacity-90">Debe haber en el cajón</span>
-          <BigAmount value={s.expectedNow} className="text-4xl" centsClass="font-medium opacity-80" />
-        </div>
-        <span className="text-[13px] opacity-90">Se actualiza solo cada 20 s</span>
+    <Card className="flex flex-col gap-3.5">
+      <CardTitle
+        title="Cuenta el efectivo por billete"
+        subtitle="El total y la diferencia se calculan al momento"
+        action={
+          <Button variant="soft" className="h-8 px-3.5 text-xs" onClick={() => onChange({})} disabled={countedTotal(count) === null && !badCoins}>
+            Limpiar
+          </Button>
+        }
+      />
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(104px,1fr))] gap-2.5">
+        {BILLS.map((b) => (
+          <label key={b.key} className="flex flex-col gap-1.5 rounded-2xl bg-frame p-2.5">
+            <span className="text-[13px] font-bold">{b.label}</span>
+            <input
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="0"
+              aria-label={`Piezas de ${b.label}`}
+              value={count[b.key] ?? ''}
+              onChange={(e) => set(b.key, e.target.value.replace(/\D/g, ''))}
+              className="tabular h-10 w-full rounded-xl border border-line bg-white px-3 text-right text-base font-bold focus:border-pine focus:outline-none"
+            />
+            <span className="text-right text-[11px] text-muted">{pieces(count[b.key]) ? money((pieces(count[b.key]) * b.value).toFixed(2)) : 'piezas'}</span>
+          </label>
+        ))}
+        <label className="flex flex-col gap-1.5 rounded-2xl bg-frame p-2.5">
+          <span className="text-[13px] font-bold">Otras monedas ($)</span>
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            aria-label="Importe en otras monedas"
+            aria-invalid={badCoins || undefined}
+            value={count.coins ?? ''}
+            onChange={(e) => set('coins', e.target.value)}
+            className={cx(
+              'tabular h-10 w-full rounded-xl border bg-white px-3 text-right text-base font-bold focus:outline-none',
+              badCoins ? 'border-red focus:border-red' : 'border-line focus:border-pine',
+            )}
+          />
+          <span className={cx('text-right text-[11px]', badCoins ? 'font-semibold text-red-ink' : 'text-muted')}>{badCoins ? 'Importe como 35.50' : 'importe'}</span>
+        </label>
       </div>
-      <div className="flex flex-col">
-        <FormulaRow op="=" tone="base" label="Fondo inicial" value={s.openingAmount} />
-        <FormulaRow op="+" tone="plus" label="Ventas cobradas en efectivo" value={s.cashPayments} />
-        <FormulaRow op="+" tone="plus" label="Entradas" value={s.cashIn} />
-        <FormulaRow op="−" tone="minus" label="Retiros" value={s.cashOut} />
-        <FormulaRow op="−" tone="minus" label="Gastos" value={s.expenses} />
-        <FormulaRow op="−" tone="minus" label="Reembolsos por cancelación y devolución" value={s.refunds} />
-        {!adjustments.isZero() && <FormulaRow op={adjustments.isNegative() ? '−' : '+'} tone={adjustments.isNegative() ? 'minus' : 'plus'} label="Ajustes autorizados" value={adjustments.abs().toFixed(2)} />}
-      </div>
-      <p className="m-0 text-[13px] text-muted">
-        Transferencias confirmadas ({money(s.transfersConfirmed)}), por confirmar ({money(s.transfersPending)}) y vales ({money(s.storeCredit)}) se reportan aparte: no
-        entran al cajón.
-      </p>
     </Card>
   )
 }
 
-function CountCard({ s }: { s: SessionSummary }) {
-  const invalidate = useInvalidateCash()
-  const [counted, setCounted] = useState('')
-  const [notes, setNotes] = useState('')
-  const [confirming, setConfirming] = useState(false)
-  const close = useCashProvisionalClose()
-  const amount = parseAmount(counted)
-  const diff = amount ? dec(amount).minus(dec(s.expectedNow)) : null
+/** Lo que conviene resolver antes de cerrar: transferencias por confirmar y celulares con ventas sin enviar. */
+function BeforeCloseCard({ s }: { s: SessionSummary }) {
+  const manage = useCan('DEVICES_MANAGE')
+  const closeCash = useCan('CASH_CLOSE')
+  const canTransfers = useCan('PAYMENTS_CONFIRM_TRANSFER')
+  const devices = useDeviceList({ query: { enabled: manage || closeCash, refetchInterval: REFRESH } })
+  const transfers = useSalePendingTransfers({ query: { enabled: canTransfers, refetchInterval: REFRESH } })
+  const active = (devices.data ?? []).filter((d) => d.status === 'ACTIVE' || d.status === 'RETIRING')
+  const pendingAmount = dec(s.transfersPending)
+  const pendingCount = transfers.data?.length
+  const hasTransfers = !pendingAmount.isZero() || !!pendingCount
+  const toResolve = (hasTransfers ? 1 : 0) + active.filter((d) => d.health !== 'GREEN').length
 
   return (
     <Card className="flex flex-col gap-3">
-      <CardTitle title="Conteo del cajón" subtitle="Cuenta el efectivo para hacer el cierre provisional" />
-      <Field label="Efectivo contado" htmlFor="counted" error={counted && !amount ? 'Escribe un importe como 1250.50' : undefined}>
-        <input
-          id="counted"
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="$0.00"
-          value={counted}
-          onChange={(e) => setCounted(e.target.value)}
-          className={cx(inputClass, 'tabular h-[52px] text-xl font-extrabold')}
-        />
-      </Field>
-      <div className={cx('flex flex-col gap-0.5 rounded-[18px] px-3.5 py-3', !diff ? 'bg-frame' : diff.isZero() ? 'bg-pine-soft text-pine-dark' : 'bg-amber-soft text-amber-ink')}>
-        <span className="text-xs">Diferencia</span>
-        <span className="tabular text-[22px] font-extrabold">{diff ? money(diff.toFixed(2), { signed: true }) : '—'}</span>
-        {diff && !diff.isZero() && <span className="text-xs">{diff.isNegative() ? 'Falta efectivo' : 'Sobra efectivo'}: puede ser una venta que aún no llega de un celular.</span>}
+      <CardTitle
+        title="Antes del cierre"
+        subtitle="Todo en verde para un corte exacto"
+        action={toResolve ? <Pill tone="warn">{toResolve} por resolver</Pill> : <Pill tone="ok">Todo al día</Pill>}
+      />
+      <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        {hasTransfers && (
+          <li>
+            <Row
+              to={canTransfers ? '/transferencias' : undefined}
+              badge={<span className="flex size-[38px] flex-none items-center justify-center rounded-full bg-amber-soft text-sm font-extrabold text-amber-ink">{pendingCount ?? '!'}</span>}
+              title="Transferencias por confirmar"
+              detail={`${money(s.transfersPending)} · confírmalas o recházalas`}
+            />
+          </li>
+        )}
+        {devices.isPending && (manage || closeCash) ? (
+          <li>
+            <Skeleton className="h-24" />
+          </li>
+        ) : (
+          active.map((d) => {
+            const tone = deviceTone(d)
+            return (
+              <li key={d.id}>
+                <Row
+                  to={manage && d.health !== 'GREEN' ? '/dispositivos' : undefined}
+                  badge={
+                    <ul className="m-0 list-none p-0" aria-hidden="true">
+                      <DeviceRing device={d} size={38} />
+                    </ul>
+                  }
+                  title={d.health === 'RED' ? `${d.deviceName ?? 'Celular'} sin contacto` : (d.deviceName ?? 'Celular')}
+                  detail={d.health === 'RED' ? `${sentence(ago(d.lastHeartbeatAt))} · puede tener ventas sin enviar` : tone.label}
+                  tone={tone.tone}
+                />
+              </li>
+            )
+          })
+        )}
+        {!hasTransfers && !devices.isPending && active.length === 0 && (
+          <li className="rounded-2xl bg-frame p-4 text-[13px] text-muted">{manage || closeCash ? 'Nada pendiente.' : 'Sin transferencias por confirmar.'}</li>
+        )}
+      </ul>
+    </Card>
+  )
+}
+
+function Row({ badge, title, detail, tone, to }: { badge: ReactNode; title: string; detail: string; tone?: 'ok' | 'warn' | 'bad' | 'neutral'; to?: '/transferencias' | '/dispositivos' }) {
+  const body = (
+    <>
+      {badge}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate text-[13.5px] font-bold">{title}</span>
+        <span className={cx('text-xs', tone === 'bad' ? 'font-semibold text-red-ink' : tone === 'warn' ? 'text-amber-ink' : 'text-muted')}>{detail}</span>
+      </span>
+      {to && (
+        <span aria-hidden="true" className="text-lg text-muted">
+          ›
+        </span>
+      )}
+    </>
+  )
+  return to ? (
+    <Link to={to} className="flex items-center gap-3 rounded-2xl px-1.5 py-2 text-ink no-underline hover:bg-frame">
+      {body}
+    </Link>
+  ) : (
+    <div className="flex items-center gap-3 px-1.5 py-2">{body}</div>
+  )
+}
+
+/** Tarjeta oscura del cierre: contado contra esperado y los dos pasos del corte. */
+function CloseCard({ s, count, onClosed, hasProvisional }: { s: SessionSummary; count: BillCount; onClosed: () => void; hasProvisional: boolean }) {
+  const invalidate = useInvalidateCash()
+  const canClose = useCan('CASH_CLOSE')
+  const close = useCashProvisionalClose()
+  const [confirming, setConfirming] = useState(false)
+  const [notes, setNotes] = useState('')
+  const total = countedTotal(count)
+  const diff = total ? dec(total).minus(dec(s.expectedNow)) : null
+
+  return (
+    <section aria-label="Cierre" className="card-deep flex flex-col gap-3.5 rounded-3xl p-5">
+      <h2 className="m-0 text-[15px] font-bold">Cierre</h2>
+      <dl className="m-0 flex flex-wrap gap-x-8 gap-y-2">
+        <div className="flex flex-col">
+          <dt className="text-[11.5px] text-white/65">Contado</dt>
+          <dd className="m-0">
+            <BigAmount value={total ?? 0} className="text-[30px] leading-tight text-[#f6f0e2]" centsClass="text-white/70" />
+          </dd>
+        </div>
+        <div className="flex flex-col">
+          <dt className="text-[11.5px] text-white/65">Diferencia</dt>
+          <dd className="tabular m-0 text-[30px] leading-tight font-extrabold">{diff ? money(diff.toFixed(2), { signed: true }) : '—'}</dd>
+        </div>
+      </dl>
+      <p className="m-0 text-[12px] leading-relaxed text-white/75">
+        {!diff
+          ? `Cuenta el cajón con los billetes de la izquierda. Debe haber ${money(s.expectedNow)}.`
+          : diff.isZero()
+            ? 'Cuadra con lo esperado.'
+            : `${diff.isNegative() ? 'Falta' : 'Sobra'} efectivo: puede ser una venta que aún no llega de un celular.`}
+      </p>
+      <div className="flex flex-wrap gap-2.5">
+        <Button variant="cream" className="flex-[1_1_150px] whitespace-nowrap" disabled={!total} onClick={() => setConfirming(true)}>
+          Cierre provisional
+        </Button>
+        <Button
+          variant="outline"
+          className="flex-[1_1_150px] border-white/40 whitespace-nowrap text-white hover:bg-white/10"
+          disabled={!hasProvisional || !canClose}
+          title={!canClose ? 'El cierre definitivo lo hace un supervisor' : hasProvisional ? undefined : 'Primero haz el cierre provisional'}
+          onClick={() => document.getElementById('corte-pendiente')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+        >
+          Cierre definitivo
+        </Button>
       </div>
-      <Button variant="dark" disabled={!amount} onClick={() => setConfirming(true)}>
-        Hacer cierre provisional
-      </Button>
+      <p className="m-0 text-[11.5px] text-white/60">
+        {hasProvisional ? 'Hay un corte provisional arriba esperando el cierre definitivo.' : 'El cierre definitivo se hace después del provisional, cuando todos los celulares estén en verde.'}
+      </p>
 
       <Modal open={confirming} title="Cierre provisional" onClose={() => setConfirming(false)}>
         <div className="flex flex-col gap-4">
           <p className="m-0 text-sm leading-relaxed text-ink-2">
-            Registrarás <strong>{money(amount)}</strong> contados contra <strong>{money(s.expectedNow)}</strong> esperados. La caja se libera para abrir la siguiente; las ventas que
-            lleguen después de los celulares se suman a este corte hasta el cierre definitivo.
+            Registrarás <strong>{money(total)}</strong> contados contra <strong>{money(s.expectedNow)}</strong> esperados. La caja se libera para abrir la siguiente; las ventas que lleguen
+            después de los celulares se suman a este corte hasta el cierre definitivo.
           </p>
           <Field label="Notas (opcional)" htmlFor="notes">
             <input id="notes" maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} />
@@ -186,11 +375,12 @@ function CountCard({ s }: { s: SessionSummary }) {
             busy={close.isPending}
             onClick={() =>
               close.mutate(
-                { id: s.id!, data: { countedAmount: amount!, notes: notes.trim() || undefined } },
+                { id: s.id!, data: { countedAmount: total!, notes: notes.trim() || undefined } },
                 {
                   onSuccess: async () => {
                     setConfirming(false)
-                    setCounted('')
+                    setNotes('')
+                    onClosed()
                     await invalidate()
                   },
                 },
@@ -201,44 +391,7 @@ function CountCard({ s }: { s: SessionSummary }) {
           </Button>
         </div>
       </Modal>
-    </Card>
-  )
-}
-
-function DevicesCard() {
-  const manage = useCan('DEVICES_MANAGE')
-  const closeCash = useCan('CASH_CLOSE')
-  const devices = useDeviceList({ query: { enabled: manage || closeCash, refetchInterval: REFRESH } })
-  if (!manage && !closeCash) return null
-  const active = (devices.data ?? []).filter((d) => d.status === 'ACTIVE' || d.status === 'RETIRING')
-  const toReview = active.filter((d) => d.health !== 'GREEN').length
-  return (
-    <Card className="flex flex-col gap-3">
-      <CardTitle
-        title="Antes del cierre"
-        subtitle="Todos en verde para un corte exacto"
-        action={toReview ? <Pill tone="warn">{toReview === 1 ? '1 por revisar' : `${toReview} por revisar`}</Pill> : active.length ? <Pill tone="ok">Todo al día</Pill> : undefined}
-      />
-      {devices.isPending ? (
-        <Skeleton className="h-32" />
-      ) : active.length === 0 ? (
-        <p className="m-0 text-[13px] text-muted">Aún no hay celulares registrados.</p>
-      ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {active.map((d) => (
-            <li key={d.id} className="flex items-center gap-3">
-              <ul className="m-0 list-none p-0" aria-hidden="true">
-                <DeviceRing device={d} size={42} />
-              </ul>
-              <span className="flex flex-col">
-                <span className="text-sm font-bold">{d.deviceName}</span>
-                <span className="text-xs text-muted">{deviceTone(d).label}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
+    </section>
   )
 }
 
@@ -260,7 +413,10 @@ function Movements({ sessionId }: { sessionId: string }) {
       {movements.isPending ? (
         <Skeleton className="h-40" />
       ) : rows.length === 0 ? (
-        <p className="m-0 rounded-[18px] bg-frame p-5 text-sm text-muted">Sin movimientos manuales todavía.</p>
+        <p className="m-0 flex min-h-[120px] flex-col items-center justify-center rounded-2xl border border-dashed border-line p-5 text-center text-[13px] text-muted">
+          <span>Sin entradas, retiros ni gastos todavía.</span>
+          <span>Regístralos con los botones de arriba.</span>
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-sm">
@@ -300,15 +456,26 @@ const movementTypes: { value: MovementRequestType; label: string; hint: string }
   { value: 'EXPENSE', label: 'Gasto', hint: 'Una compra pagada con efectivo del cajón.' },
 ]
 
-function MovementModal({ open, sessionId, onClose }: { open: boolean; sessionId: string; onClose: () => void }) {
+/** Se abre con el tipo del botón que se tocó; dentro se puede cambiar. */
+function MovementModal({
+  type,
+  onType,
+  sessionId,
+  onClose,
+}: {
+  type: MovementRequestType | null
+  onType: (t: MovementRequestType) => void
+  sessionId: string
+  onClose: () => void
+}) {
   const invalidate = useInvalidateCash()
   const add = useCashAddMovement()
-  const [type, setType] = useState<MovementRequestType>('CASH_OUT')
   const [value, setValue] = useState('')
   const [description, setDescription] = useState('')
   // Una clave por intento: si la red falla y se reintenta, el API no duplica el movimiento.
   const [key, setKey] = useState(() => crypto.randomUUID())
   const amount = parseAmount(value)
+  const current = movementTypes.find((t) => t.value === type) ?? movementTypes[1]
   const close = () => {
     setValue('')
     setDescription('')
@@ -318,26 +485,29 @@ function MovementModal({ open, sessionId, onClose }: { open: boolean; sessionId:
   }
 
   return (
-    <Modal open={open} title="Registrar movimiento" onClose={close}>
+    <Modal open={type !== null} title={`Registrar ${current.label.toLowerCase()}`} onClose={close}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault()
           if (!amount || !description.trim()) return
-          add.mutate({ id: sessionId, data: { type, amount, description: description.trim(), idempotencyKey: key } }, { onSuccess: async () => (await invalidate(), close()) })
+          add.mutate(
+            { id: sessionId, data: { type: current.value, amount, description: description.trim(), idempotencyKey: key } },
+            { onSuccess: async () => (await invalidate(), close()) },
+          )
         }}
       >
         <fieldset className="m-0 flex flex-col gap-2 border-none p-0">
           <legend className="mb-1.5 text-[13px] font-bold text-ink-2">Tipo</legend>
           <div className="flex gap-1 rounded-full bg-soft p-1">
             {movementTypes.map((t) => (
-              <label key={t.value} className={cx('flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full text-sm font-bold', type === t.value ? 'bg-pine text-white' : 'text-ink-2')}>
-                <input type="radio" name="type" value={t.value} checked={type === t.value} onChange={() => setType(t.value)} className="sr-only" />
+              <label key={t.value} className={cx('flex h-9 flex-1 cursor-pointer items-center justify-center rounded-full text-sm font-bold', current.value === t.value ? 'bg-pine text-white' : 'text-ink-2')}>
+                <input type="radio" name="type" value={t.value} checked={current.value === t.value} onChange={() => onType(t.value)} className="sr-only" />
                 {t.label}
               </label>
             ))}
           </div>
-          <span className="text-xs text-muted">{movementTypes.find((t) => t.value === type)?.hint}</span>
+          <span className="text-xs text-muted">{current.hint}</span>
         </fieldset>
         <Field label="Importe" htmlFor="mv-amount" error={value && !amount ? 'Escribe un importe como 500 o 320.50' : undefined}>
           <input id="mv-amount" inputMode="decimal" autoComplete="off" placeholder="$0.00" value={value} onChange={(e) => setValue(e.target.value)} className={cx(inputClass, 'tabular font-bold')} />
@@ -347,7 +517,7 @@ function MovementModal({ open, sessionId, onClose }: { open: boolean; sessionId:
         </Field>
         {!!add.error && <Notice>{errorMessage(add.error)}</Notice>}
         <Button type="submit" busy={add.isPending} disabled={!amount || !description.trim()}>
-          Registrar {movementTypes.find((t) => t.value === type)?.label.toLowerCase()}
+          Registrar {current.label.toLowerCase()}
         </Button>
       </form>
     </Modal>
@@ -429,11 +599,13 @@ function ProvisionalCard({ session: s }: { session: SessionSummary }) {
 
   return (
     <Card className="flex flex-col gap-3.5 ring-2 ring-amber-ring/50">
-      <CardTitle
-        title="Corte pendiente de cierre definitivo"
-        subtitle={`Conteo hecho a las ${clock(s.provisionalAt)} · caja abierta a las ${clock(s.openedAt)}`}
-        action={<Pill tone="warn">Provisional</Pill>}
-      />
+      <div id="corte-pendiente" className="scroll-mt-24">
+        <CardTitle
+          title="Corte pendiente de cierre definitivo"
+          subtitle={`Conteo hecho a las ${clock(s.provisionalAt)} · caja abierta a las ${clock(s.openedAt)}`}
+          action={<Pill tone="warn">Provisional</Pill>}
+        />
+      </div>
       <dl className="m-0 grid grid-cols-2 gap-2.5 md:grid-cols-4">
         <Stat label="Contado" value={money(s.countedAmount)} />
         <Stat label="Esperado al conteo" value={money(s.provisionalExpectedAmount)} />
@@ -465,3 +637,5 @@ function ProvisionalCard({ session: s }: { session: SessionSummary }) {
     </Card>
   )
 }
+
+const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
