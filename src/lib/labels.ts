@@ -15,6 +15,8 @@ export function initialsOf(name: string | null | undefined): string {
 /** Semáforo del celular (§11.8): verde al día, ámbar con ventas sin enviar, rojo sin contacto. */
 export function deviceTone(d: DeviceView): { ring: string; label: string; tone: 'ok' | 'warn' | 'bad' | 'neutral' } {
   const pending = d.reportedPendingCount ?? 0
+  // Si no ha mandado señal de vida pero sí sincronizó, ese es su último contacto.
+  const seen = d.lastHeartbeatAt ?? d.lastSyncAt
   switch (d.health) {
     case 'GREEN':
       return { ring: 'var(--color-pine)', tone: 'ok', label: 'Sin pendientes' }
@@ -22,10 +24,10 @@ export function deviceTone(d: DeviceView): { ring: string; label: string; tone: 
       return {
         ring: 'var(--color-amber-ring)',
         tone: 'warn',
-        label: pending ? `${pending === 1 ? '1 operación' : `${pending} operaciones`} sin enviar · ${ago(d.oldestPendingAt)}` : `Último contacto ${ago(d.lastHeartbeatAt)}`,
+        label: pending ? `${pending === 1 ? '1 operación' : `${pending} operaciones`} sin enviar · ${ago(d.oldestPendingAt)}` : seen ? `Último contacto ${ago(seen)}` : 'Todavía no se ha conectado',
       }
     case 'RED':
-      return { ring: 'var(--color-red)', tone: 'bad', label: `Sin contacto ${ago(d.lastHeartbeatAt)}` }
+      return { ring: 'var(--color-red)', tone: 'bad', label: seen ? `Sin contacto ${ago(seen)}` : 'Nunca se ha conectado' }
     default:
       return { ring: 'var(--color-faint)', tone: 'neutral', label: 'Inactivo' }
   }

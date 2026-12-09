@@ -271,7 +271,7 @@ function BeforeCloseCard({ s }: { s: SessionSummary }) {
                     </ul>
                   }
                   title={d.health === 'RED' ? `${d.deviceName ?? 'Celular'} sin contacto` : (d.deviceName ?? 'Celular')}
-                  detail={d.health === 'RED' ? `${sentence(ago(d.lastHeartbeatAt))} · puede tener ventas sin enviar` : tone.label}
+                  detail={d.health === 'RED' ? `${(d.lastHeartbeatAt ?? d.lastSyncAt) ? sentence(ago(d.lastHeartbeatAt ?? d.lastSyncAt)) : 'Nunca se ha conectado'} · puede tener ventas sin enviar` : tone.label}
                   tone={tone.tone}
                 />
               </li>

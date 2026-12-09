@@ -15,7 +15,7 @@ import { session } from '@/auth/session'
 import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
 import { Button, Card, CardTitle, Field, inputClass, Modal, Notice, Skeleton, Status } from '@/components/ui'
-import { businessDay } from '@/lib/dates'
+import { shortDate } from '@/lib/dates'
 import { purchaseStatus } from '@/lib/labels'
 import { money } from '@/lib/money'
 
@@ -106,7 +106,7 @@ function PurchasesPage() {
                               <span className="text-xs text-muted">{p.supplierName ?? 'Sin proveedor'}</span>
                             </Link>
                           </td>
-                          <td className="tabular p-2 text-ink-2">{p.purchasedAt ? businessDay(new Date(p.purchasedAt)) : '—'}</td>
+                          <td className="tabular p-2 text-ink-2">{shortDate(p.purchasedAt ?? p.createdAt)}</td>
                           <td className="p-2">
                             <Status tone={st.tone}>{st.label}</Status>
                           </td>

@@ -9,7 +9,7 @@ import { useCan } from '@/auth/useSession'
 import { Page } from '@/components/Page'
 import { SupervisorAuth } from '@/components/SupervisorAuth'
 import { BigAmount, Button, Card, CardTitle, Field, inputClass, Notice, Pill, Skeleton, Status } from '@/components/ui'
-import { businessDay, clock } from '@/lib/dates'
+import { clock, shortDate } from '@/lib/dates'
 import { returnStatus, voucherStatus } from '@/lib/labels'
 import { dec, money } from '@/lib/money'
 
@@ -46,7 +46,7 @@ function ReturnDetailPage() {
           Devolución <span className="font-normal text-faint">{r.folio}</span>
         </>
       }
-      subtitle={`${businessDay(new Date(r.createdAt!))} a las ${clock(r.createdAt)} · ${r.userName ?? ''}${r.deviceName ? ` · ${r.deviceName}` : ''}`}
+      subtitle={`${shortDate(r.createdAt!)} a las ${clock(r.createdAt)} · ${r.userName ?? ''}${r.deviceName ? ` · ${r.deviceName}` : ''}`}
       actions={
         <>
           <Link to="/devoluciones" className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-bold text-ink hover:bg-soft">
@@ -142,7 +142,7 @@ function ReturnDetailPage() {
               />
               <p className="m-0 text-sm text-ink-2">
                 Disponible <strong className="tabular">{money(r.voucher.availableAmount)}</strong> de {money(r.voucher.initialAmount)}
-                {r.voucher.expiresAt ? ` · vence el ${businessDay(new Date(r.voucher.expiresAt))}` : ''}
+                {r.voucher.expiresAt ? ` · vence el ${shortDate(r.voucher.expiresAt)}` : ''}
               </p>
               <Link to="/vales/$voucherId" params={{ voucherId: r.voucher.id! }} className="text-sm font-bold text-pine underline-offset-2 hover:underline">
                 Ver movimientos del vale

@@ -11,7 +11,7 @@ import { Segmented } from '@/components/Segmented'
 import { SupervisorAuth } from '@/components/SupervisorAuth'
 import { BigAmount, Button, Card, CardTitle, Field, inputClass, Modal, Notice, Pill, Skeleton, Status } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { businessDay, clock } from '@/lib/dates'
+import { clock, shortDate } from '@/lib/dates'
 import { paymentMethods, paymentStatus, saleState } from '@/lib/labels'
 import { dec, money, parseAmount } from '@/lib/money'
 
@@ -54,7 +54,7 @@ function SaleDetailPage() {
           Venta <span className="font-normal text-faint">{s.folio}</span>
         </>
       }
-      subtitle={`${businessDay(new Date(s.createdAt!))} a las ${clock(s.createdAt)} · ${s.userName}${device ? ` · ${device.deviceName}` : ''}`}
+      subtitle={`${shortDate(s.createdAt!)} a las ${clock(s.createdAt)} · ${s.userName}${device ? ` · ${device.deviceName}` : ''}`}
       actions={
         <>
           <Link to="/ventas" className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-bold text-ink hover:bg-soft">
