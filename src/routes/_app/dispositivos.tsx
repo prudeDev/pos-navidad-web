@@ -10,7 +10,7 @@ import { useCan } from '@/auth/useSession'
 import { DeviceRing } from '@/components/DeviceRing'
 import { Page } from '@/components/Page'
 import { Button, Card, Field, inputClass, Modal, Notice, Pill, Skeleton } from '@/components/ui'
-import { ago, businessDay, clock } from '@/lib/dates'
+import { ago, clock, shortDate } from '@/lib/dates'
 import { deviceStatus, deviceTone } from '@/lib/labels'
 
 export const Route = createFileRoute('/_app/dispositivos')({
@@ -87,16 +87,16 @@ function DeviceCard({ device: d, canManage, onRevoke }: { device: DeviceView; ca
           <Pill tone={status.tone}>{status.label}</Pill>
         </div>
         <dl className="m-0 grid grid-cols-2 gap-2 text-sm">
-          <Info label="Último contacto" value={ago(d.lastHeartbeatAt)} />
+          <Info label="Señal de vida" value={ago(d.lastHeartbeatAt)} />
           <Info label="Última sincronización" value={ago(d.lastSyncAt)} />
           <Info label="Sin enviar" value={String(d.reportedPendingCount ?? 0)} warn={(d.reportedPendingCount ?? 0) > 0} />
           <Info label="Reloj" value={Math.abs(skew) < 60 ? 'Correcto' : `${skew > 0 ? 'Adelantado' : 'Atrasado'} ${Math.round(Math.abs(skew) / 60)} min`} warn={Math.abs(skew) >= 60} />
           <Info label="App" value={`${d.platform === 'IOS' ? 'iOS' : 'Android'} · ${d.appVersion ?? '—'}`} />
-          <Info label="Registrado" value={d.enrolledAt ? businessDay(new Date(d.enrolledAt)) : '—'} />
+          <Info label="Registrado" value={d.enrolledAt ? shortDate(d.enrolledAt) : '—'} />
         </dl>
         {d.revokeReason && (
           <p className="m-0 text-xs text-muted">
-            {status.label} {d.revokedAt ? `el ${businessDay(new Date(d.revokedAt))} a las ${clock(d.revokedAt)}` : ''}: {d.revokeReason}
+            {status.label} {d.revokedAt ? `el ${shortDate(d.revokedAt)} a las ${clock(d.revokedAt)}` : ''}: {d.revokeReason}
           </p>
         )}
         {canManage && (

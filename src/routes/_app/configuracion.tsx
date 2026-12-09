@@ -129,22 +129,28 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
           </Card>
           <Card className="flex flex-col gap-4">
             <CardTitle title="Vencimiento de vales" subtitle="Todos los vales del año vencen el mismo día" />
-            <div className="grid grid-cols-[1fr_auto_auto] gap-3">
-              <Field label="Mes" htmlFor="v-month">
-                <select id="v-month" value={exp.month} onChange={(e) => (setSaved(false), setExp({ ...exp, month: Number(e.target.value) }))} className={selectClass}>
-                  {MONTHS.map((m, i) => (
-                    <option key={m} value={i + 1}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Día" htmlFor="v-day" error={exp.day >= 1 && exp.day <= daysInMonth ? undefined : `1 a ${daysInMonth}`}>
-                <input id="v-day" inputMode="numeric" value={exp.day || ''} onChange={(e) => (setSaved(false), setExp({ ...exp, day: Number(e.target.value.replace(/\D/g, '')) }))} className={cx(inputClass, 'tabular w-20')} />
-              </Field>
-              <Field label="Hora" htmlFor="v-time">
-                <input id="v-time" type="time" step={1} value={exp.time} onChange={(e) => (setSaved(false), setExp({ ...exp, time: e.target.value }))} className={cx(inputClass, 'tabular w-36')} />
-              </Field>
+            <div className="flex flex-wrap gap-3">
+              <div className="flex-[2_1_150px]">
+                <Field label="Mes" htmlFor="v-month">
+                  <select id="v-month" value={exp.month} onChange={(e) => (setSaved(false), setExp({ ...exp, month: Number(e.target.value) }))} className={selectClass}>
+                    {MONTHS.map((m, i) => (
+                      <option key={m} value={i + 1}>
+                        {m}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <div className="flex-[1_1_80px]">
+                <Field label="Día" htmlFor="v-day" error={exp.day >= 1 && exp.day <= daysInMonth ? undefined : `1 a ${daysInMonth}`}>
+                  <input id="v-day" inputMode="numeric" value={exp.day || ''} onChange={(e) => (setSaved(false), setExp({ ...exp, day: Number(e.target.value.replace(/\D/g, '')) }))} className={cx(inputClass, 'tabular')} />
+                </Field>
+              </div>
+              <div className="flex-[2_1_140px]">
+                <Field label="Hora" htmlFor="v-time">
+                  <input id="v-time" type="time" step={1} value={exp.time} onChange={(e) => (setSaved(false), setExp({ ...exp, time: e.target.value }))} className={cx(inputClass, 'tabular')} />
+                </Field>
+              </div>
             </div>
             <p className="m-0 text-sm text-ink-2">
               Los vales vencen el <strong>{exp.day} de {MONTHS[exp.month - 1]}</strong> a las {exp.time.slice(0, 5)}, hora del centro de México.

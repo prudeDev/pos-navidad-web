@@ -11,9 +11,9 @@ import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
 import { Button, Card, Field, inputClass, Modal, Notice, Pill, Skeleton } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { ago, businessDay, clock } from '@/lib/dates'
+import { ago, clock, shortDate } from '@/lib/dates'
 import { reviewResolutions, reviewTypes } from '@/lib/labels'
-import { money } from '@/lib/money'
+import { dec, money } from '@/lib/money'
 
 const search = z.object({ estado: z.enum(['abiertos', 'resueltos']).optional() })
 
@@ -25,24 +25,74 @@ export const Route = createFileRoute('/_app/revision')({
   component: ReviewPage,
 })
 
-/** Detalle que guarda el API en cada elemento, con nombres legibles. */
+/** Detalle que guarda el API en cada elemento, con nombres legibles y en este orden. */
 const detailLabels: Record<string, string> = {
+  productName: 'Producto',
   folio: 'Folio',
+  saleFolio: 'Venta',
+  deviceName: 'Celular',
+  balance: 'Existencia',
   amount: 'Importe',
+  total: 'Total',
   reason: 'Motivo',
+  reportedPendingCount: 'Ventas sin enviar',
+  oldestPendingAt: 'Pendiente desde',
+  lastHeartbeatAt: 'Último contacto',
+  skewSeconds: 'Desfase (s)',
+  offlineMinutes: 'Minutos sin conexión',
+  offlineElapsedMinutes: 'Minutos sin conexión',
   code: 'Código',
   message: 'Mensaje',
   deviceSequence: 'Secuencia del celular',
-  deviceName: 'Celular',
-  skewSeconds: 'Desfase (s)',
-  offlineMinutes: 'Minutos sin conexión',
+}
+const order = Object.keys(detailLabels)
+
+function detailValue(key: string, v: unknown): string {
+  const text = String(v)
+  if (key === 'amount' || key === 'total') return money(text)
+  if (key === 'balance') return dec(text).toString()
+  if (key === 'lastHeartbeatAt') return ago(text)
+  if (key === 'oldestPendingAt') return `${shortDate(text)} ${clock(text)}`
+  return text
 }
 
 function details(r: ReviewView): [string, string][] {
   const raw = (r.details ?? {}) as Record<string, unknown>
   return Object.entries(raw)
     .filter(([k, v]) => v !== null && v !== '' && typeof v !== 'object' && !/Id$/.test(k))
-    .map(([k, v]) => [detailLabels[k] ?? k, k === 'amount' ? money(String(v)) : String(v)])
+    .sort(([a], [b]) => (order.indexOf(a) + 1 || 99) - (order.indexOf(b) + 1 || 99))
+    .map(([k, v]) => [detailLabels[k] ?? k, detailValue(k, v)])
+}
+
+/** Adónde ir para atender el elemento. */
+function EntityLink({ r }: { r: ReviewView }) {
+  const cls = 'inline-flex h-11 items-center rounded-full bg-soft px-5 text-sm font-bold text-ink hover:bg-line'
+  if (!r.entityId) return null
+  if (r.entityType === 'SALE')
+    return (
+      <Link to="/ventas/$saleId" params={{ saleId: r.entityId }} className={cls}>
+        Ver venta
+      </Link>
+    )
+  if (r.entityType === 'PRODUCT')
+    return (
+      <Link to="/inventario/$productId" params={{ productId: r.entityId }} className={cls}>
+        Ver inventario
+      </Link>
+    )
+  if (r.entityType === 'RETURN')
+    return (
+      <Link to="/devoluciones/$returnId" params={{ returnId: r.entityId }} className={cls}>
+        Ver devolución
+      </Link>
+    )
+  if (r.entityType === 'DEVICE')
+    return (
+      <Link to="/dispositivos" className={cls}>
+        Ver dispositivos
+      </Link>
+    )
+  return null
 }
 
 function ReviewPage() {
@@ -102,7 +152,7 @@ function ReviewPage() {
                       <h2 className="m-0 text-base font-bold">{type.label}</h2>
                       <Pill tone={open ? 'warn' : 'ok'}>{open ? 'Pendiente' : 'Resuelto'}</Pill>
                       <span className="text-xs text-muted">
-                        {businessDay(new Date(r.createdAt!))} {clock(r.createdAt)} · {ago(r.createdAt)}
+                        {shortDate(r.createdAt!)} {clock(r.createdAt)} · {ago(r.createdAt)}
                       </span>
                     </div>
                     <p className="m-0 text-sm text-ink-2">{type.help}</p>
@@ -123,11 +173,7 @@ function ReviewPage() {
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {r.entityType === 'SALE' && r.entityId && (
-                      <Link to="/ventas/$saleId" params={{ saleId: r.entityId }} className="inline-flex h-11 items-center rounded-full bg-soft px-5 text-sm font-bold text-ink hover:bg-line">
-                        Ver venta
-                      </Link>
-                    )}
+                    <EntityLink r={r} />
                     {open && canResolve && r.type !== 'TRANSFER_REJECTED' && r.type !== 'RETURN_EXCEEDED' && (
                       <Button variant="dark" onClick={() => setResolving(r)}>
                         Marcar como revisado

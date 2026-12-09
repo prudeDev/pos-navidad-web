@@ -10,7 +10,7 @@ import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
 import { Button, Card, CardTitle, Field, inputClass, Notice, Skeleton } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { businessDay, clock } from '@/lib/dates'
+import { clock, shortDate } from '@/lib/dates'
 import { inventoryMovements } from '@/lib/labels'
 import { dec } from '@/lib/money'
 
@@ -85,7 +85,7 @@ function ProductStockPage() {
                     return (
                       <tr key={m.id} className="border-t border-line align-top">
                         <td className="tabular py-2.5 pr-2 whitespace-nowrap text-ink-2">
-                          {businessDay(new Date(m.createdAt!))} {clock(m.createdAt)}
+                          {shortDate(m.createdAt!)} {clock(m.createdAt)}
                         </td>
                         <td className="p-2">
                           <span className="flex flex-col">

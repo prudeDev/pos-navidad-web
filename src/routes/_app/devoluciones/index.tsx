@@ -9,7 +9,7 @@ import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
 import { Card, inputClass, Notice, Skeleton, Status } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { businessDay, clock } from '@/lib/dates'
+import { businessDay, clock, shortDate } from '@/lib/dates'
 import { initialsOf, returnStatus } from '@/lib/labels'
 import { dec, money } from '@/lib/money'
 
@@ -110,7 +110,7 @@ function ReturnsPage() {
                         </Link>
                       </td>
                       <td className="tabular p-2 whitespace-nowrap text-ink-2">
-                        {businessDay(new Date(r.createdAt!)) === today ? 'Hoy' : businessDay(new Date(r.createdAt!))} {clock(r.createdAt)}
+                        {businessDay(new Date(r.createdAt!)) === today ? 'Hoy' : shortDate(r.createdAt!)} {clock(r.createdAt)}
                       </td>
                       <td className="p-2">
                         <Link to="/ventas/$saleId" params={{ saleId: r.originalSaleId! }} className="font-semibold text-pine underline-offset-2 hover:underline">

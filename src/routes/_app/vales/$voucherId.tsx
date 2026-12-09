@@ -9,7 +9,7 @@ import { useCan } from '@/auth/useSession'
 import { Page } from '@/components/Page'
 import { BigAmount, Button, Card, CardTitle, Modal, Notice, Skeleton, Status } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { businessDay, clock } from '@/lib/dates'
+import { clock, shortDate } from '@/lib/dates'
 import { voucherMovements, voucherStatus } from '@/lib/labels'
 import { dec, money } from '@/lib/money'
 
@@ -36,7 +36,7 @@ function VoucherDetailPage() {
           Vale <span className="font-normal text-faint">{v.folio}</span>
         </>
       }
-      subtitle={`Emitido el ${v.issuedAt ? businessDay(new Date(v.issuedAt)) : '—'}${v.expiresAt ? ` · vence el ${businessDay(new Date(v.expiresAt))}` : ''}`}
+      subtitle={`Emitido el ${v.issuedAt ? shortDate(v.issuedAt) : '—'}${v.expiresAt ? ` · vence el ${shortDate(v.expiresAt)}` : ''}`}
       actions={
         <>
           <Link to="/vales" className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-bold text-ink hover:bg-soft">
@@ -84,7 +84,7 @@ function VoucherDetailPage() {
                     return (
                       <tr key={m.id} className="border-t border-line">
                         <td className="tabular py-2.5 pr-2 whitespace-nowrap text-ink-2">
-                          {businessDay(new Date(m.createdAt!))} {clock(m.createdAt)}
+                          {shortDate(m.createdAt!)} {clock(m.createdAt)}
                         </td>
                         <td className="p-2">
                           <span className="flex flex-col">
@@ -140,7 +140,7 @@ function ReissueModal({ open, voucher, onClose }: { open: boolean; voucher: Vouc
       ['h1', 'Vale de devolución'],
       ['p', voucher.folio ?? ''],
       ['p', `Saldo: ${money(voucher.availableAmount)}`],
-      ['p', voucher.expiresAt ? `Vence el ${businessDay(new Date(voucher.expiresAt))}` : ''],
+      ['p', voucher.expiresAt ? `Vence el ${shortDate(voucher.expiresAt)}` : ''],
     ]
     for (const [tag, text] of items) {
       const el = doc.createElement(tag)
@@ -161,7 +161,7 @@ function ReissueModal({ open, voucher, onClose }: { open: boolean; voucher: Vouc
           <img src={qr} width={240} height={240} alt={`Código QR nuevo del vale ${voucher.folio}`} className="rounded-2xl" />
           <p className="m-0 text-sm text-ink-2">
             Saldo {money(voucher.availableAmount)}
-            {voucher.expiresAt ? ` · vence el ${businessDay(new Date(voucher.expiresAt))}` : ''}
+            {voucher.expiresAt ? ` · vence el ${shortDate(voucher.expiresAt)}` : ''}
           </p>
           <Notice tone="warn">El QR anterior ya no sirve. Este código solo se muestra ahora: imprímelo antes de cerrar.</Notice>
           <div className="flex w-full gap-2">

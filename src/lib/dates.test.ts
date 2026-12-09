@@ -1,4 +1,4 @@
-import { addDays, ago, businessDay, daysToChristmasEve, elapsedClock, longDate, weekdayLabel } from './dates'
+import { addDays, ago, businessDay, daysToChristmasEve, elapsedClock, longDate, shortDate, weekdayLabel } from './dates'
 
 describe('dates', () => {
   it('usa el día de negocio de la Ciudad de México', () => {
@@ -40,5 +40,14 @@ describe('longDate y elapsedClock', () => {
     const from = '2026-12-08T06:26:00Z'
     expect(elapsedClock(from, Date.parse('2026-12-08T19:57:47Z'))).toBe('13:31:47')
     expect(elapsedClock(from, Date.parse('2026-12-08T06:00:00Z'))).toBe('00:00:00')
+  })
+})
+
+describe('shortDate', () => {
+  test('fecha corta en la hora del negocio', () => {
+    expect(shortDate('2026-12-08T14:00:00Z')).toBe('8 dic 2026')
+    // 00:30 UTC del 9 es todavía 8 de diciembre en la Ciudad de México
+    expect(shortDate('2026-12-09T00:30:00Z')).toBe('8 dic 2026')
+    expect(shortDate(null)).toBe('—')
   })
 })

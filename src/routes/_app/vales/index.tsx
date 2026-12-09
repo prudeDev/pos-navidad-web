@@ -10,7 +10,7 @@ import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
 import { Card, inputClass, Notice, Pill, Skeleton, Status } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { businessDay } from '@/lib/dates'
+import { businessDay, shortDate } from '@/lib/dates'
 import { voucherStatus } from '@/lib/labels'
 import { dec, money } from '@/lib/money'
 
@@ -108,8 +108,8 @@ function VouchersPage() {
                           {v.folio}
                         </Link>
                       </td>
-                      <td className="tabular p-2 text-ink-2">{v.issuedAt ? (businessDay(new Date(v.issuedAt)) === today ? 'Hoy' : businessDay(new Date(v.issuedAt))) : '—'}</td>
-                      <td className="tabular p-2 text-ink-2">{v.expiresAt ? businessDay(new Date(v.expiresAt)) : '—'}</td>
+                      <td className="tabular p-2 text-ink-2">{v.issuedAt ? (businessDay(new Date(v.issuedAt)) === today ? 'Hoy' : shortDate(v.issuedAt)) : '—'}</td>
+                      <td className="tabular p-2 text-ink-2">{v.expiresAt ? shortDate(v.expiresAt) : '—'}</td>
                       <td className="p-2">
                         <Status tone={st.tone}>{st.label}</Status>
                       </td>

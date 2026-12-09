@@ -7,7 +7,7 @@ import { session } from '@/auth/session'
 import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
 import { Card, Notice, Pill, selectClass, Skeleton, Status } from '@/components/ui'
-import { addDays, BUSINESS_OFFSET, businessDay, clock } from '@/lib/dates'
+import { addDays, BUSINESS_OFFSET, businessDay, clock, shortDate } from '@/lib/dates'
 import { authorizationTypes } from '@/lib/labels'
 import { dec, money } from '@/lib/money'
 
@@ -122,7 +122,7 @@ function AuthorizationsPage() {
                   return (
                     <tr key={a.id} className="border-t border-line align-top">
                       <td className="tabular py-2.5 pr-2 whitespace-nowrap text-ink-2">
-                        {businessDay(new Date(a.createdAt!)) === today ? 'Hoy' : businessDay(new Date(a.createdAt!))} {clock(a.createdAt)}
+                        {businessDay(new Date(a.createdAt!)) === today ? 'Hoy' : shortDate(a.createdAt!)} {clock(a.createdAt)}
                       </td>
                       <td className="p-2">
                         <span className="flex flex-col gap-0.5">

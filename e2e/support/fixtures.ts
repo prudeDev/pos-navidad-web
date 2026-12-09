@@ -11,12 +11,16 @@ export async function signIn(page: Page, username = ADMIN_USER, password = ADMIN
   await expect(page).not.toHaveURL(/\/login/)
 }
 
-/** Abre una opción del menú lateral, desplegando antes su sección si está cerrada. */
+/**
+ * Abre una opción del menú lateral, desplegando antes su sección si está cerrada. Con texto, acepta el contador
+ * que algunas opciones llevan en su nombre ("Compras, pendientes: 1" cuando hay borradores).
+ */
 export async function openMenu(page: Page, section: string, item: string | RegExp) {
   const menu = page.getByRole('navigation', { name: 'Menú' })
   const toggle = menu.getByRole('button', { name: new RegExp(`^${section}`) })
   if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
-  await menu.getByRole('link', { name: item, exact: typeof item === 'string' }).click()
+  const name = typeof item === 'string' ? new RegExp(`^${item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\s*,.*)?$`) : item
+  await menu.getByRole('link', { name }).click()
 }
 
 type Fixtures = {

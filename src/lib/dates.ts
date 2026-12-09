@@ -70,3 +70,10 @@ export function elapsedClock(fromIso: string | null | undefined, now: number = D
   const pad = (n: number) => String(n).padStart(2, '0')
   return `${pad(Math.floor(total / 3600))}:${pad(Math.floor((total % 3600) / 60))}:${pad(total % 60)}`
 }
+
+const shortDay = new Intl.DateTimeFormat('es-MX', { timeZone: BUSINESS_ZONE, day: 'numeric', month: 'short', year: 'numeric' })
+
+/** "8 dic 2026" para mostrar en pantalla; para comparar o mandar al API usa businessDay. */
+export function shortDate(iso: string | null | undefined): string {
+  return iso ? shortDay.format(new Date(iso)).replace(/\./g, '') : '—'
+}

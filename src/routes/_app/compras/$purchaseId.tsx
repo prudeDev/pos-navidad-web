@@ -8,7 +8,7 @@ import { session } from '@/auth/session'
 import { Page } from '@/components/Page'
 import { PurchaseEditor } from '@/components/PurchaseEditor'
 import { Button, Card, CardTitle, Field, inputClass, Modal, Notice, Skeleton, Status } from '@/components/ui'
-import { businessDay, clock } from '@/lib/dates'
+import { clock, shortDate } from '@/lib/dates'
 import { purchaseStatus } from '@/lib/labels'
 import { dec, money } from '@/lib/money'
 
@@ -43,7 +43,7 @@ function PurchasePage() {
           Compra <span className="font-normal text-faint">{p.folio}</span>
         </>
       }
-      subtitle={`${p.supplierName ?? 'Sin proveedor'} · ${p.purchasedAt ? businessDay(new Date(p.purchasedAt)) : ''}`}
+      subtitle={`${p.supplierName ?? 'Sin proveedor'} · ${shortDate(p.purchasedAt ?? p.createdAt)}`}
       actions={
         <>
           <Link to="/compras" className="inline-flex h-11 items-center rounded-full bg-white px-5 text-sm font-bold text-ink hover:bg-soft">
@@ -63,7 +63,7 @@ function PurchasePage() {
       }
     >
       {done && <Notice tone="ok">{done}</Notice>}
-      {p.status === 'RECEIVED' && <Notice tone="ok">Recibida el {businessDay(new Date(p.receivedAt!))} a las {clock(p.receivedAt)}: la mercancía entró al inventario y se actualizó el costo de cada producto.</Notice>}
+      {p.status === 'RECEIVED' && <Notice tone="ok">Recibida el {shortDate(p.receivedAt!)} a las {clock(p.receivedAt)}: la mercancía entró al inventario y se actualizó el costo de cada producto.</Notice>}
       {p.status === 'CANCELLED' && <Notice tone="warn">Compra cancelada. Si ya se había recibido, sus entradas de inventario se revirtieron.</Notice>}
 
       {draft ? (
