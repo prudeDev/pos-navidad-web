@@ -1,0 +1,19 @@
+# Compilación del panel en AWS Amplify Hosting.
+# Las reglas de reescritura (proxy /api/<*> al API y fallback de la SPA) se configuran en la consola de Amplify.
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 24 && nvm use 24
+        - npm ci
+    build:
+      commands:
+        - npm run build
+  artifacts:
+    baseDirectory: dist
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
