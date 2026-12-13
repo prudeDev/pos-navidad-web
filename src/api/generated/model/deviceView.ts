@@ -25,4 +25,5 @@ export interface DeviceView {
   lastClockSkewSeconds?: number;
   revokedAt?: string;
   revokeReason?: string;
+  deletedAt?: string;
 }

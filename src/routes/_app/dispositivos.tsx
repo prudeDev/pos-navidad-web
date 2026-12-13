@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import QRCode from 'qrcode'
 import { useState } from 'react'
-import { getDeviceListQueryKey, useDeviceBlock, useDeviceEnrollmentCode, useDeviceList, useDeviceRecover, useDeviceRetire } from '@/api/generated/device-controller/device-controller'
+import { getDeviceListQueryKey, useDeviceBlock, useDeviceDelete, useDeviceEnrollmentCode, useDeviceList, useDeviceRecover, useDeviceRestore, useDeviceRetire } from '@/api/generated/device-controller/device-controller'
 import type { DeviceView, EnrollmentCode } from '@/api/generated/model'
 import { errorMessage } from '@/api/http'
 import { session } from '@/auth/session'
@@ -22,15 +22,19 @@ export const Route = createFileRoute('/_app/dispositivos')({
 
 type Revoke = { device: DeviceView; kind: 'retire' | 'block' | 'recover' }
 
+/** Viejos: los retirados y los eliminados. Se ocultan hasta pedir verlos. */
+const isOld = (d: DeviceView) => d.status === 'RETIRED' || !!d.deletedAt
+
 function DevicesPage() {
   const canManage = useCan('DEVICES_MANAGE')
   const devices = useDeviceList({ query: { refetchInterval: 20_000 } })
   const [enrolling, setEnrolling] = useState(false)
   const [revoke, setRevoke] = useState<Revoke | null>(null)
-  const [showRetired, setShowRetired] = useState(false)
+  const [deleting, setDeleting] = useState<DeviceView | null>(null)
+  const [showOld, setShowOld] = useState(false)
   const all = devices.data ?? []
-  const shown = all.filter((d) => showRetired || d.status !== 'RETIRED')
-  const retired = all.length - all.filter((d) => d.status !== 'RETIRED').length
+  const old = all.filter(isOld).length
+  const shown = all.filter((d) => showOld || !isOld(d))
 
   return (
     <Page
@@ -38,9 +42,9 @@ function DevicesPage() {
       subtitle="Celulares registrados para vender"
       actions={
         <>
-          {retired > 0 && (
-            <Button variant="white" onClick={() => setShowRetired((v) => !v)}>
-              {showRetired ? 'Ocultar retirados' : `Ver retirados (${retired})`}
+          {old > 0 && (
+            <Button variant="white" onClick={() => setShowOld((v) => !v)}>
+              {showOld ? 'Ocultar dispositivos viejos' : `Ver dispositivos viejos (${old})`}
             </Button>
           )}
           {canManage && <Button onClick={() => setEnrolling(true)}>+ Registrar celular</Button>}
@@ -51,6 +55,11 @@ function DevicesPage() {
         <Skeleton className="h-64 rounded-3xl" />
       ) : devices.error ? (
         <Notice>{errorMessage(devices.error)}</Notice>
+      ) : shown.length === 0 && all.length > 0 ? (
+        <Card>
+          <h2 className="m-0 text-base font-bold">No hay celulares en uso</h2>
+          <p className="m-0 mt-1 text-sm text-muted">Los retirados y los eliminados están en “Ver dispositivos viejos”.</p>
+        </Card>
       ) : shown.length === 0 ? (
         <Card>
           <h2 className="m-0 text-base font-bold">Aún no hay celulares registrados</h2>
@@ -59,17 +68,20 @@ function DevicesPage() {
       ) : (
         <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-5 p-0">
           {shown.map((d) => (
-            <DeviceCard key={d.id} device={d} canManage={canManage} onRevoke={(kind) => setRevoke({ device: d, kind })} />
+            <DeviceCard key={d.id} device={d} canManage={canManage} onRevoke={(kind) => setRevoke({ device: d, kind })} onDelete={() => setDeleting(d)} />
           ))}
         </ul>
       )}
       <EnrollModal open={enrolling} onClose={() => setEnrolling(false)} />
       <RevokeModal action={revoke} onClose={() => setRevoke(null)} />
+      <DeleteModal device={deleting} onClose={() => setDeleting(null)} />
     </Page>
   )
 }
 
-function DeviceCard({ device: d, canManage, onRevoke }: { device: DeviceView; canManage: boolean; onRevoke: (kind: Revoke['kind']) => void }) {
+function DeviceCard({ device: d, canManage, onRevoke, onDelete }: { device: DeviceView; canManage: boolean; onRevoke: (kind: Revoke['kind']) => void; onDelete: () => void }) {
+  const queryClient = useQueryClient()
+  const restore = useDeviceRestore()
   const status = deviceStatus[d.status ?? ''] ?? { label: d.status, tone: 'neutral' as const }
   const tone = deviceTone(d)
   const skew = d.lastClockSkewSeconds ?? 0
@@ -84,7 +96,7 @@ function DeviceCard({ device: d, canManage, onRevoke }: { device: DeviceView; ca
             <h2 className="m-0 truncate text-base font-bold">{d.deviceName}</h2>
             <span className="text-[13px] text-muted">{d.status === 'ACTIVE' ? tone.label : status.label}</span>
           </div>
-          <Pill tone={status.tone}>{status.label}</Pill>
+          <Pill tone={d.deletedAt ? 'neutral' : status.tone}>{d.deletedAt ? 'Eliminado' : status.label}</Pill>
         </div>
         <dl className="m-0 grid grid-cols-2 gap-2 text-sm">
           <Info label="Señal de vida" value={ago(d.lastHeartbeatAt)} />
@@ -99,7 +111,25 @@ function DeviceCard({ device: d, canManage, onRevoke }: { device: DeviceView; ca
             {status.label} {d.revokedAt ? `el ${shortDate(d.revokedAt)} a las ${clock(d.revokedAt)}` : ''}: {d.revokeReason}
           </p>
         )}
-        {canManage && (
+        {d.deletedAt && (
+          <p className="m-0 text-xs text-muted">
+            Eliminado el {shortDate(d.deletedAt)} a las {clock(d.deletedAt)}. Sus ventas se conservan.
+          </p>
+        )}
+        {!!restore.error && <Notice>{errorMessage(restore.error)}</Notice>}
+        {canManage && d.deletedAt && (
+          <div className="mt-auto flex flex-wrap gap-2">
+            <Button
+              variant="soft"
+              className="h-10"
+              busy={restore.isPending}
+              onClick={() => restore.mutate({ id: d.id! }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getDeviceListQueryKey() }) })}
+            >
+              Restaurar
+            </Button>
+          </div>
+        )}
+        {canManage && !d.deletedAt && (
           <div className="mt-auto flex flex-wrap gap-2">
             {d.status === 'ACTIVE' && (
               <Button variant="soft" className="h-10" onClick={() => onRevoke('retire')}>
@@ -114,6 +144,11 @@ function DeviceCard({ device: d, canManage, onRevoke }: { device: DeviceView; ca
             {d.status === 'BLOCKED' && (
               <Button variant="soft" className="h-10" onClick={() => onRevoke('recover')}>
                 Apareció: recuperar ventas
+              </Button>
+            )}
+            {(d.status === 'BLOCKED' || d.status === 'RETIRED') && (
+              <Button variant="white" className="h-10" onClick={onDelete}>
+                Eliminar
               </Button>
             )}
           </div>
@@ -249,6 +284,43 @@ function RevokeModal({ action, onClose }: { action: Revoke | null; onClose: () =
           {copy.button}
         </Button>
       </form>
+    </Modal>
+  )
+}
+
+function DeleteModal({ device, onClose }: { device: DeviceView | null; onClose: () => void }) {
+  const queryClient = useQueryClient()
+  const remove = useDeviceDelete()
+  const close = () => {
+    remove.reset()
+    onClose()
+  }
+  return (
+    <Modal open={!!device} title={`Eliminar ${device?.deviceName ?? ''}`} onClose={close}>
+      <div className="flex flex-col gap-4">
+        <p className="m-0 text-sm leading-relaxed text-ink-2">
+          Deja de aparecer en la lista. Sus ventas, folios y movimientos se conservan, y lo puedes ver o restaurar en “Ver dispositivos viejos”.
+        </p>
+        {!!remove.error && <Notice>{errorMessage(remove.error)}</Notice>}
+        <Button
+          variant="danger"
+          busy={remove.isPending}
+          onClick={() =>
+            device &&
+            remove.mutate(
+              { id: device.id! },
+              {
+                onSuccess: async () => {
+                  await queryClient.invalidateQueries({ queryKey: getDeviceListQueryKey() })
+                  close()
+                },
+              },
+            )
+          }
+        >
+          Eliminar celular
+        </Button>
+      </div>
     </Modal>
   )
 }
