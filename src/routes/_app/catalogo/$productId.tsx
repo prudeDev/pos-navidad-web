@@ -32,6 +32,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { cx } from "@/lib/cx";
+import { prepareImage } from "@/lib/image";
 import { dec, money, parseAmount } from "@/lib/money";
 
 export const Route = createFileRoute("/_app/catalogo/$productId")({
@@ -316,7 +317,7 @@ function ProductForm({ product: p }: { product: ProductView }) {
           file={null}
           currentUrl={p.imageUrl}
           onChange={(file) =>
-            file && void changeImage(() => catalogUploadImage(p.id!, { file }))
+            file && void changeImage(async () => catalogUploadImage(p.id!, { file: await prepareImage(file) }))
           }
           onRemove={() => void changeImage(() => catalogRemoveImage(p.id!))}
         />

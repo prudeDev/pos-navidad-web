@@ -10,6 +10,7 @@ import { ImagePicker } from '@/components/ImagePicker'
 import { Page } from '@/components/Page'
 import { Button, Card, Field, inputClass, Notice, selectClass } from '@/components/ui'
 import { cx } from '@/lib/cx'
+import { prepareImage } from '@/lib/image'
 import { parseAmount } from '@/lib/money'
 
 export const Route = createFileRoute('/_app/catalogo/nuevo')({
@@ -78,7 +79,7 @@ function NewProductPage() {
       })
       if (image) {
         try {
-          await catalogUploadImage(product.id!, { file: image })
+          await catalogUploadImage(product.id!, { file: await prepareImage(image) })
         } catch (e) {
           // El producto ya quedó; la foto se puede volver a subir desde su ficha.
           await queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).includes('/products') })
