@@ -25,9 +25,12 @@ import type {
 
 import type {
   BarcodeRequest,
+  CatalogImportProductsBody,
   CatalogSearchParams,
+  CatalogUploadImageBody,
   CategoryRequest,
   CategoryView,
+  ImportResult,
   PageResponseProductView,
   PresentationRequest,
   ProductRequest,
@@ -307,6 +310,247 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCatalogUpdatePresentationMutationOptions(options), queryClient);
+    }
+    export const getCatalogImageUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/products/${id}/image`
+}
+
+export const catalogImage = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<Blob> => {
+
+  return apiFetch<Blob>(getCatalogImageUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCatalogImageQueryKey = (id: string,) => {
+    return [
+    `/api/v1/products/${id}/image`
+    ] as const;
+    }
+
+
+export const getCatalogImageQueryOptions = <TData = Awaited<ReturnType<typeof catalogImage>>, TError = unknown>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogImage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCatalogImageQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogImage>>> = ({ signal }) => catalogImage(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogImage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CatalogImageQueryResult = NonNullable<Awaited<ReturnType<typeof catalogImage>>>
+export type CatalogImageQueryError = unknown
+
+
+export function useCatalogImage<TData = Awaited<ReturnType<typeof catalogImage>>, TError = unknown>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogImage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogImage>>,
+          TError,
+          Awaited<ReturnType<typeof catalogImage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCatalogImage<TData = Awaited<ReturnType<typeof catalogImage>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogImage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogImage>>,
+          TError,
+          Awaited<ReturnType<typeof catalogImage>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCatalogImage<TData = Awaited<ReturnType<typeof catalogImage>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogImage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCatalogImage<TData = Awaited<ReturnType<typeof catalogImage>>, TError = unknown>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogImage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCatalogImageQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCatalogUploadImageUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/products/${id}/image`
+}
+
+export const catalogUploadImage = async (id: string,
+    catalogUploadImageBody?: CatalogUploadImageBody, options?: Parameters<typeof apiFetch>[1]): Promise<ProductView> => {
+    const formData = catalogUploadImageBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(catalogUploadImageBody?.file !== undefined) {
+ formData.append(`file`, catalogUploadImageBody.file);
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof apiFetch>[1]> = {
+    ...options,
+    method: 'PUT'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return apiFetch<ProductView>(getCatalogUploadImageUrl(id),
+  requestInit
+);}
+
+
+
+
+
+export const getCatalogUploadImageMutationKey = () => ['catalogUploadImage'] as const;
+
+export const getCatalogUploadImageMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogUploadImage>>, TError,CatalogUploadImageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof catalogUploadImage>>, TError,CatalogUploadImageMutationVariables, TContext> => {
+
+const mutationKey = getCatalogUploadImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogUploadImage>>, CatalogUploadImageMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  catalogUploadImage(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CatalogUploadImageMutationResult = NonNullable<Awaited<ReturnType<typeof catalogUploadImage>>>
+    export type CatalogUploadImageMutationBody = CatalogUploadImageBody | undefined
+    export type CatalogUploadImageMutationError = unknown
+    export type CatalogUploadImageMutationVariables = {id: string;data?: CatalogUploadImageBody}
+
+    export const useCatalogUploadImage = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogUploadImage>>, TError,CatalogUploadImageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof catalogUploadImage>>,
+        TError,
+        CatalogUploadImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCatalogUploadImageMutationOptions(options), queryClient);
+    }
+    export const getCatalogRemoveImageUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/products/${id}/image`
+}
+
+export const catalogRemoveImage = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<ProductView> => {
+
+  return apiFetch<ProductView>(getCatalogRemoveImageUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getCatalogRemoveImageMutationKey = () => ['catalogRemoveImage'] as const;
+
+export const getCatalogRemoveImageMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogRemoveImage>>, TError,CatalogRemoveImageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof catalogRemoveImage>>, TError,CatalogRemoveImageMutationVariables, TContext> => {
+
+const mutationKey = getCatalogRemoveImageMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogRemoveImage>>, CatalogRemoveImageMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  catalogRemoveImage(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CatalogRemoveImageMutationResult = NonNullable<Awaited<ReturnType<typeof catalogRemoveImage>>>
+
+    export type CatalogRemoveImageMutationError = unknown
+    export type CatalogRemoveImageMutationVariables = {id: string}
+
+    export const useCatalogRemoveImage = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogRemoveImage>>, TError,CatalogRemoveImageMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof catalogRemoveImage>>,
+        TError,
+        CatalogRemoveImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCatalogRemoveImageMutationOptions(options), queryClient);
     }
     export const getCatalogUpdateCategoryUrl = (id: string,) => {
 
@@ -610,6 +854,86 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getCatalogAddPresentationMutationOptions(options), queryClient);
+    }
+    export const getCatalogImportProductsUrl = () => {
+
+
+
+
+  return `/api/v1/products/import`
+}
+
+export const catalogImportProducts = async (catalogImportProductsBody?: CatalogImportProductsBody, options?: Parameters<typeof apiFetch>[1]): Promise<ImportResult> => {
+    const formData = catalogImportProductsBody === undefined ? undefined : (() => {
+const formData = new FormData();
+if(catalogImportProductsBody?.file !== undefined) {
+ formData.append(`file`, catalogImportProductsBody.file);
+ }
+return formData;
+})();
+
+  const requestInit: { body?: unknown } & NonNullable<Parameters<typeof apiFetch>[1]> = {
+    ...options,
+    method: 'POST'
+
+
+  };
+  if (formData === undefined) {
+    delete requestInit.body;
+  } else {
+    requestInit.body = formData;
+  }
+  return apiFetch<ImportResult>(getCatalogImportProductsUrl(),
+  requestInit
+);}
+
+
+
+
+
+export const getCatalogImportProductsMutationKey = () => ['catalogImportProducts'] as const;
+
+export const getCatalogImportProductsMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogImportProducts>>, TError,CatalogImportProductsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof catalogImportProducts>>, TError,CatalogImportProductsMutationVariables, TContext> => {
+
+const mutationKey = getCatalogImportProductsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof catalogImportProducts>>, CatalogImportProductsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  catalogImportProducts(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CatalogImportProductsMutationResult = NonNullable<Awaited<ReturnType<typeof catalogImportProducts>>>
+    export type CatalogImportProductsMutationBody = CatalogImportProductsBody | undefined
+    export type CatalogImportProductsMutationError = unknown
+    export type CatalogImportProductsMutationVariables = {data?: CatalogImportProductsBody}
+
+    export const useCatalogImportProducts = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof catalogImportProducts>>, TError,CatalogImportProductsMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof catalogImportProducts>>,
+        TError,
+        CatalogImportProductsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCatalogImportProductsMutationOptions(options), queryClient);
     }
     export const getCatalogAddBarcodeUrl = (id: string,) => {
 
@@ -921,6 +1245,99 @@ export function useCatalogUnits<TData = Awaited<ReturnType<typeof catalogUnits>>
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getCatalogUnitsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getCatalogExportProductsUrl = () => {
+
+
+
+
+  return `/api/v1/products/export`
+}
+
+export const catalogExportProducts = async ( options?: Parameters<typeof apiFetch>[1]): Promise<string> => {
+
+  return apiFetch<string>(getCatalogExportProductsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCatalogExportProductsQueryKey = () => {
+    return [
+    `/api/v1/products/export`
+    ] as const;
+    }
+
+
+export const getCatalogExportProductsQueryOptions = <TData = Awaited<ReturnType<typeof catalogExportProducts>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogExportProducts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCatalogExportProductsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof catalogExportProducts>>> = ({ signal }) => catalogExportProducts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof catalogExportProducts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CatalogExportProductsQueryResult = NonNullable<Awaited<ReturnType<typeof catalogExportProducts>>>
+export type CatalogExportProductsQueryError = unknown
+
+
+export function useCatalogExportProducts<TData = Awaited<ReturnType<typeof catalogExportProducts>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogExportProducts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogExportProducts>>,
+          TError,
+          Awaited<ReturnType<typeof catalogExportProducts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCatalogExportProducts<TData = Awaited<ReturnType<typeof catalogExportProducts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogExportProducts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof catalogExportProducts>>,
+          TError,
+          Awaited<ReturnType<typeof catalogExportProducts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCatalogExportProducts<TData = Awaited<ReturnType<typeof catalogExportProducts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogExportProducts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCatalogExportProducts<TData = Awaited<ReturnType<typeof catalogExportProducts>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof catalogExportProducts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCatalogExportProductsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

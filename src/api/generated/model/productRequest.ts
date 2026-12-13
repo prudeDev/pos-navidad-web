@@ -29,4 +29,10 @@ export interface ProductRequest {
   /** @pattern ^-?\d+(\.\d+)?$ */
   basePrice?: string;
   baseSaleEnabled?: boolean;
+  /**
+     * @minLength 0
+     * @maxLength 100
+     * @pattern [A-Za-z0-9-]*
+     */
+  barcode?: string;
 }

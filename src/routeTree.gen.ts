@@ -23,6 +23,7 @@ import { Route as AppTransferenciasRouteImport } from './routes/_app/transferenc
 import { Route as AppUsuariosRouteImport } from './routes/_app/usuarios'
 import { Route as AppCatalogoIndexRouteImport } from './routes/_app/catalogo/index'
 import { Route as AppCatalogoProductIdRouteImport } from './routes/_app/catalogo/$productId'
+import { Route as AppCatalogoNuevoRouteImport } from './routes/_app/catalogo/nuevo'
 import { Route as AppComprasIndexRouteImport } from './routes/_app/compras/index'
 import { Route as AppComprasPurchaseIdRouteImport } from './routes/_app/compras/$purchaseId'
 import { Route as AppComprasNuevaRouteImport } from './routes/_app/compras/nueva'
@@ -104,6 +105,11 @@ const AppCatalogoProductIdRoute = AppCatalogoProductIdRouteImport.update({
   path: '/catalogo/$productId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCatalogoNuevoRoute = AppCatalogoNuevoRouteImport.update({
+  id: '/catalogo/nuevo',
+  path: '/catalogo/nuevo',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppComprasIndexRoute = AppComprasIndexRouteImport.update({
   id: '/compras/',
   path: '/compras/',
@@ -173,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/transferencias': typeof AppTransferenciasRoute
   '/usuarios': typeof AppUsuariosRoute
   '/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/catalogo/nuevo': typeof AppCatalogoNuevoRoute
   '/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
   '/compras/nueva': typeof AppComprasNuevaRoute
   '/devoluciones/$returnId': typeof AppDevolucionesReturnIdRoute
@@ -199,6 +206,7 @@ export interface FileRoutesByTo {
   '/usuarios': typeof AppUsuariosRoute
   '/': typeof AppIndexRoute
   '/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/catalogo/nuevo': typeof AppCatalogoNuevoRoute
   '/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
   '/compras/nueva': typeof AppComprasNuevaRoute
   '/devoluciones/$returnId': typeof AppDevolucionesReturnIdRoute
@@ -227,6 +235,7 @@ export interface FileRoutesById {
   '/_app/usuarios': typeof AppUsuariosRoute
   '/_app/': typeof AppIndexRoute
   '/_app/catalogo/$productId': typeof AppCatalogoProductIdRoute
+  '/_app/catalogo/nuevo': typeof AppCatalogoNuevoRoute
   '/_app/compras/$purchaseId': typeof AppComprasPurchaseIdRoute
   '/_app/compras/nueva': typeof AppComprasNuevaRoute
   '/_app/devoluciones/$returnId': typeof AppDevolucionesReturnIdRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/transferencias'
     | '/usuarios'
     | '/catalogo/$productId'
+    | '/catalogo/nuevo'
     | '/compras/$purchaseId'
     | '/compras/nueva'
     | '/devoluciones/$returnId'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/usuarios'
     | '/'
     | '/catalogo/$productId'
+    | '/catalogo/nuevo'
     | '/compras/$purchaseId'
     | '/compras/nueva'
     | '/devoluciones/$returnId'
@@ -308,6 +319,7 @@ export interface FileRouteTypes {
     | '/_app/usuarios'
     | '/_app/'
     | '/_app/catalogo/$productId'
+    | '/_app/catalogo/nuevo'
     | '/_app/compras/$purchaseId'
     | '/_app/compras/nueva'
     | '/_app/devoluciones/$returnId'
@@ -427,6 +439,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCatalogoProductIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/catalogo/nuevo': {
+      id: '/_app/catalogo/nuevo'
+      path: '/catalogo/nuevo'
+      fullPath: '/catalogo/nuevo'
+      preLoaderRoute: typeof AppCatalogoNuevoRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/compras/': {
       id: '/_app/compras/'
       path: '/compras'
@@ -519,6 +538,7 @@ interface AppRouteChildren {
   AppUsuariosRoute: typeof AppUsuariosRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCatalogoProductIdRoute: typeof AppCatalogoProductIdRoute
+  AppCatalogoNuevoRoute: typeof AppCatalogoNuevoRoute
   AppComprasPurchaseIdRoute: typeof AppComprasPurchaseIdRoute
   AppComprasNuevaRoute: typeof AppComprasNuevaRoute
   AppDevolucionesReturnIdRoute: typeof AppDevolucionesReturnIdRoute
@@ -545,6 +565,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppUsuariosRoute: AppUsuariosRoute,
   AppIndexRoute: AppIndexRoute,
   AppCatalogoProductIdRoute: AppCatalogoProductIdRoute,
+  AppCatalogoNuevoRoute: AppCatalogoNuevoRoute,
   AppComprasPurchaseIdRoute: AppComprasPurchaseIdRoute,
   AppComprasNuevaRoute: AppComprasNuevaRoute,
   AppDevolucionesReturnIdRoute: AppDevolucionesReturnIdRoute,

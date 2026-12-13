@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { useState } from 'react'
+import QRCode from 'qrcode'
+import { useEffect, useState } from 'react'
 import { getSettingsListQueryKey, settingsUpdate, useSettingsList } from '@/api/generated/settings-controller/settings-controller'
 import { errorMessage } from '@/api/http'
 import { session } from '@/auth/session'
 import { Page } from '@/components/Page'
 import { Button, Card, CardTitle, Field, inputClass, Notice, selectClass, Skeleton } from '@/components/ui'
+import { type BankAccount, bankAccountErrors, bankQrText, emptyBankAccount } from '@/lib/bank'
 import { cx } from '@/lib/cx'
 
 export const Route = createFileRoute('/_app/configuracion')({
@@ -53,9 +55,13 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
   const [exp, setExp] = useState<Expiration>(originalExp)
   const originalTicket = data.ticket as Ticket | undefined
   const [ticket, setTicket] = useState<Ticket | undefined>(originalTicket)
+  const originalBank = { ...emptyBankAccount, ...(data.bank_account as Partial<BankAccount> | undefined) }
+  const [bank, setBank] = useState<BankAccount>(originalBank)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<unknown>(null)
   const setSaved = onSaved
+  const bankErrors = bankAccountErrors(bank)
+  const bankChanged = JSON.stringify(bank) !== JSON.stringify(originalBank)
 
   const errors: Partial<Record<NumberKey, string>> = {}
   for (const f of numberFields) {
@@ -71,8 +77,8 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
   const expChanged = JSON.stringify(exp) !== JSON.stringify(originalExp)
   const ticketChanged = JSON.stringify(ticket) !== JSON.stringify(originalTicket)
   const ticketNameError = ticket && !ticket.businessName.trim() ? 'Escribe el nombre' : undefined
-  const dirty = changedKeys.length > 0 || expChanged || ticketChanged
-  const valid = Object.keys(errors).length === 0 && expValid && !ticketNameError
+  const dirty = changedKeys.length > 0 || expChanged || ticketChanged || bankChanged
+  const valid = Object.keys(errors).length === 0 && expValid && !ticketNameError && Object.keys(bankErrors).length === 0
 
   const save = async () => {
     setSaving(true)
@@ -87,6 +93,7 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
       for (const key of order) await settingsUpdate(key, Number(values[key]))
       if (expChanged) await settingsUpdate('voucher_expiration', { ...exp, time: exp.time.length === 5 ? `${exp.time}:00` : exp.time })
       if (ticketChanged && ticket) await settingsUpdate('ticket', { businessName: ticket.businessName.trim(), returnPolicy: ticket.returnPolicy.trim() })
+      if (bankChanged) await settingsUpdate('bank_account', { bank: bank.bank.trim(), holder: bank.holder.trim(), clabe: bank.clabe, accountNumber: bank.accountNumber, cardNumber: bank.cardNumber })
       await queryClient.invalidateQueries({ queryKey: getSettingsListQueryKey() })
       setSaved(true)
     } catch (e) {
@@ -169,10 +176,18 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
           ) : null}
         </div>
       </div>
+      <BankAccountCard
+        value={bank}
+        errors={bankErrors}
+        onChange={(next) => {
+          setSaved(false)
+          setBank(next)
+        }}
+      />
       {!!error && <Notice>{errorMessage(error)}</Notice>}
       <div className="flex flex-wrap items-center justify-end gap-3">
         <span className="mr-auto text-sm text-muted">{dirty ? 'Hay cambios sin guardar' : 'Sin cambios'}</span>
-        <Button variant="white" disabled={!dirty || saving} onClick={() => (setValues(original), setExp(originalExp), setTicket(originalTicket), setError(null))}>
+        <Button variant="white" disabled={!dirty || saving} onClick={() => (setValues(original), setExp(originalExp), setTicket(originalTicket), setBank(originalBank), setError(null))}>
           Descartar
         </Button>
         <Button busy={saving} disabled={!dirty || !valid} onClick={() => void save()}>
@@ -180,5 +195,49 @@ function SettingsForm({ data, onSaved }: { data: Record<string, unknown>; onSave
         </Button>
       </div>
     </>
+  )
+}
+
+function BankAccountCard({ value, errors, onChange }: { value: BankAccount; errors: Partial<Record<keyof BankAccount, string>>; onChange: (v: BankAccount) => void }) {
+  const [rendered, setRendered] = useState<{ text: string; url: string | null } | null>(null)
+  const text = bankQrText(value)
+  useEffect(() => {
+    if (!text) return
+    let live = true
+    QRCode.toDataURL(text, { width: 220, margin: 1, errorCorrectionLevel: 'M' }).then(
+      (url) => live && setRendered({ text, url }),
+      () => live && setRendered({ text, url: null }),
+    )
+    return () => {
+      live = false
+    }
+  }, [text])
+  const qr = text && rendered?.text === text ? rendered.url : null
+  const digits = (key: keyof BankAccount, label: string, max: number, hint?: string) => (
+    <Field label={label} htmlFor={`b-${key}`} error={errors[key]} hint={hint}>
+      <input id={`b-${key}`} inputMode="numeric" maxLength={max} value={value[key]} onChange={(e) => onChange({ ...value, [key]: e.target.value.replace(/\D/g, '') })} className={cx(inputClass, 'tabular font-mono')} />
+    </Field>
+  )
+  return (
+    <Card className="flex flex-wrap items-start gap-6">
+      <div className="flex min-w-0 flex-[3_1_420px] flex-col gap-4">
+        <CardTitle title="Cuenta para transferencias" subtitle="Los celulares la muestran con un QR al cobrar con transferencia" />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Banco" htmlFor="b-bank">
+            <input id="b-bank" maxLength={60} value={value.bank} onChange={(e) => onChange({ ...value, bank: e.target.value })} className={inputClass} placeholder="Por ejemplo: BBVA" />
+          </Field>
+          <Field label="Titular" htmlFor="b-holder">
+            <input id="b-holder" maxLength={100} value={value.holder} onChange={(e) => onChange({ ...value, holder: e.target.value })} className={inputClass} />
+          </Field>
+          {digits('clabe', 'CLABE', 18, '18 dígitos')}
+          {digits('accountNumber', 'Número de cuenta (opcional)', 20)}
+          {digits('cardNumber', 'Número de tarjeta (opcional)', 16, 'Para depósitos en OXXO o tienda')}
+        </div>
+      </div>
+      <div className="flex flex-[1_1_220px] flex-col items-center gap-2 rounded-[18px] bg-frame p-4 text-center">
+        {qr ? <img src={qr} alt="QR con los datos de la cuenta" className="size-[200px] rounded-xl bg-white p-2" /> : <div className="flex size-[200px] items-center justify-center rounded-xl bg-white text-sm text-muted">Sin datos todavía</div>}
+        <span className="text-xs text-muted">Vista previa: el cliente lo escanea con la cámara de su celular y ve estos datos para copiarlos en su app del banco.</span>
+      </div>
+    </Card>
   )
 }

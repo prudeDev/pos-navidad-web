@@ -22,7 +22,8 @@ async function send(url: string, init: RequestInit): Promise<Response> {
   const headers = new Headers(init.headers)
   const token = session.accessToken()
   if (token) headers.set('Authorization', `Bearer ${token}`)
-  if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  // Un FormData (foto, Excel) lleva su propio Content-Type con el separador de partes.
+  if (init.body && !(init.body instanceof FormData) && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
   return fetch(url, { ...init, headers, credentials: 'same-origin' })
 }
 
