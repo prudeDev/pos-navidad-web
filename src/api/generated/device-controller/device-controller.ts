@@ -144,6 +144,73 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getDeviceRetireMutationOptions(options), queryClient);
     }
+    export const getDeviceRestoreUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/devices/${id}/restore`
+}
+
+export const deviceRestore = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<DeviceView> => {
+
+  return apiFetch<DeviceView>(getDeviceRestoreUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeviceRestoreMutationKey = () => ['deviceRestore'] as const;
+
+export const getDeviceRestoreMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deviceRestore>>, TError,DeviceRestoreMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deviceRestore>>, TError,DeviceRestoreMutationVariables, TContext> => {
+
+const mutationKey = getDeviceRestoreMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deviceRestore>>, DeviceRestoreMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deviceRestore(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeviceRestoreMutationResult = NonNullable<Awaited<ReturnType<typeof deviceRestore>>>
+
+    export type DeviceRestoreMutationError = unknown
+    export type DeviceRestoreMutationVariables = {id: string}
+
+    export const useDeviceRestore = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deviceRestore>>, TError,DeviceRestoreMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deviceRestore>>,
+        TError,
+        DeviceRestoreMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeviceRestoreMutationOptions(options), queryClient);
+    }
     export const getDeviceRecoverUrl = (id: string,) => {
 
 
@@ -667,3 +734,70 @@ export function useDeviceGet<TData = Awaited<ReturnType<typeof deviceGet>>, TErr
 
 
 
+export const getDeviceDeleteUrl = (id: string,) => {
+
+
+
+
+  return `/api/v1/devices/${id}`
+}
+
+export const deviceDelete = async (id: string, options?: Parameters<typeof apiFetch>[1]): Promise<DeviceView> => {
+
+  return apiFetch<DeviceView>(getDeviceDeleteUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeviceDeleteMutationKey = () => ['deviceDelete'] as const;
+
+export const getDeviceDeleteMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deviceDelete>>, TError,DeviceDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deviceDelete>>, TError,DeviceDeleteMutationVariables, TContext> => {
+
+const mutationKey = getDeviceDeleteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deviceDelete>>, DeviceDeleteMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deviceDelete(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeviceDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof deviceDelete>>>
+
+    export type DeviceDeleteMutationError = unknown
+    export type DeviceDeleteMutationVariables = {id: string}
+
+    export const useDeviceDelete = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deviceDelete>>, TError,DeviceDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deviceDelete>>,
+        TError,
+        DeviceDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeviceDeleteMutationOptions(options), queryClient);
+    }

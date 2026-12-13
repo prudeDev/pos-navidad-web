@@ -1659,6 +1659,37 @@
                 }
             }
         },
+        "/api/v1/devices/{id}/restore": {
+            "post": {
+                "tags": [
+                    "device-controller"
+                ],
+                "operationId": "deviceRestore",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DeviceView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/devices/{id}/recover": {
             "post": {
                 "tags": [
@@ -3748,6 +3779,35 @@
                         }
                     }
                 }
+            },
+            "delete": {
+                "tags": [
+                    "device-controller"
+                ],
+                "operationId": "deviceDelete",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DeviceView"
+                                }
+                            }
+                        }
+                    }
+                }
             }
         },
         "/api/v1/cash-sessions/{id}": {
@@ -5708,6 +5768,10 @@
                     },
                     "revokeReason": {
                         "type": "string"
+                    },
+                    "deletedAt": {
+                        "type": "string",
+                        "format": "date-time"
                     }
                 }
             },
