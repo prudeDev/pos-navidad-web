@@ -386,6 +386,114 @@
                 }
             }
         },
+        "/api/v1/products/{id}/image": {
+            "get": {
+                "tags": [
+                    "catalog-controller"
+                ],
+                "operationId": "catalogImage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "image/jpeg": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "put": {
+                "tags": [
+                    "catalog-controller"
+                ],
+                "operationId": "catalogUploadImage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductView"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "catalog-controller"
+                ],
+                "operationId": "catalogRemoveImage",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProductView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/categories/{id}": {
             "put": {
                 "tags": [
@@ -1314,6 +1422,44 @@
                             "*/*": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ProductView"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/products/import": {
+            "post": {
+                "tags": [
+                    "catalog-controller"
+                ],
+                "operationId": "catalogImportProducts",
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "*/*": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ImportResult"
                                 }
                             }
                         }
@@ -3345,6 +3491,27 @@
                 }
             }
         },
+        "/api/v1/products/export": {
+            "get": {
+                "tags": [
+                    "catalog-controller"
+                ],
+                "operationId": "catalogExportProducts",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "byte"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/products/by-barcode/{barcode}": {
             "get": {
                 "tags": [
@@ -4118,6 +4285,12 @@
                     },
                     "baseSaleEnabled": {
                         "type": "boolean"
+                    },
+                    "barcode": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "minLength": 0,
+                        "pattern": "[A-Za-z0-9-]*"
                     }
                 },
                 "required": [
@@ -5330,6 +5503,37 @@
                 "required": [
                     "reason"
                 ]
+            },
+            "ImportResult": {
+                "type": "object",
+                "properties": {
+                    "created": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "updated": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RowError"
+                        }
+                    }
+                }
+            },
+            "RowError": {
+                "type": "object",
+                "properties": {
+                    "row": {
+                        "type": "integer",
+                        "format": "int32"
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                }
             },
             "BarcodeRequest": {
                 "type": "object",

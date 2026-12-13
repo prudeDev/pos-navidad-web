@@ -3,6 +3,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   catalogRemoveBarcode,
+  catalogRemoveImage,
+  catalogUploadImage,
   useCatalogAddBarcode,
   useCatalogAddPresentation,
   useCatalogCategories,
@@ -13,6 +15,9 @@ import {
 import type { PresentationView, ProductView } from "@/api/generated/model";
 import { errorMessage } from "@/api/http";
 import { useCan } from "@/auth/useSession";
+import { BarcodeScanner } from "@/components/BarcodeScanner";
+import { Icon } from "@/components/icons";
+import { ImagePicker } from "@/components/ImagePicker";
 import { Page } from "@/components/Page";
 import {
   Button,
@@ -126,7 +131,13 @@ function PresentationRow({
   const refresh = useRefreshProduct();
   const add = useCatalogAddBarcode();
   const [barcode, setBarcode] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+  const addBarcode = (value: string) =>
+    add.mutate(
+      { id: x.id!, data: { barcode: value } },
+      { onSuccess: async () => (setBarcode(""), await refresh()) },
+    );
   const unit = product.baseUnit?.abbreviation ?? "";
   return (
     <li
@@ -196,11 +207,7 @@ function PresentationRow({
             className="flex items-center gap-1.5"
             onSubmit={(e) => {
               e.preventDefault();
-              if (barcode.trim())
-                add.mutate(
-                  { id: x.id!, data: { barcode: barcode.trim() } },
-                  { onSuccess: async () => (setBarcode(""), await refresh()) },
-                );
+              if (barcode.trim()) addBarcode(barcode.trim());
             }}
           >
             <label htmlFor={`bc-${x.id}`} className="sr-only">
@@ -222,9 +229,25 @@ function PresentationRow({
             >
               Agregar
             </Button>
+            <Button
+              type="button"
+              variant="soft"
+              className="h-8 px-3"
+              aria-label={`Escanear código para ${x.name}`}
+              onClick={() => setScanning(true)}
+            >
+              <Icon name="scan" size={15} />
+            </Button>
           </form>
         )}
       </div>
+      {canManage && (
+        <BarcodeScanner
+          open={scanning}
+          onClose={() => setScanning(false)}
+          onScan={addBarcode}
+        />
+      )}
       {!!(add.error || removeError) && (
         <Notice>{removeError ?? errorMessage(add.error)}</Notice>
       )}
@@ -267,6 +290,20 @@ function ProductForm({ product: p }: { product: ProductView }) {
   const [savedSnapshot, setSavedSnapshot] = useState<string | null>(null);
   const saved = savedSnapshot === snapshot;
   const minimumValid = !minimum || /^\d+(\.\d+)?$/.test(minimum);
+  const [imageBusy, setImageBusy] = useState(false);
+  const [imageError, setImageError] = useState<unknown>(null);
+  const changeImage = async (action: () => Promise<unknown>) => {
+    setImageBusy(true);
+    setImageError(null);
+    try {
+      await action();
+      await refresh();
+    } catch (e) {
+      setImageError(e);
+    } finally {
+      setImageBusy(false);
+    }
+  };
 
   return (
     <Card className="flex flex-[2_1_320px] flex-col gap-3.5">
@@ -274,6 +311,17 @@ function ProductForm({ product: p }: { product: ProductView }) {
         title="Datos del producto"
         subtitle={`Código ${p.internalCode}`}
       />
+      <div className={cx(imageBusy && "pointer-events-none opacity-60")}>
+        <ImagePicker
+          file={null}
+          currentUrl={p.imageUrl}
+          onChange={(file) =>
+            file && void changeImage(() => catalogUploadImage(p.id!, { file }))
+          }
+          onRemove={() => void changeImage(() => catalogRemoveImage(p.id!))}
+        />
+      </div>
+      {!!imageError && <Notice>{errorMessage(imageError)}</Notice>}
       <form
         className="flex flex-col gap-3.5"
         onSubmit={(e) => {

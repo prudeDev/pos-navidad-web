@@ -3,22 +3,22 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { z } from 'zod'
 import {
+  catalogImportProducts,
   getCatalogCategoriesQueryKey,
   useCatalogCategories,
-  useCatalogCreate,
   useCatalogCreateCategory,
   useCatalogSearch,
-  useCatalogUnits,
   useCatalogUpdateCategory,
 } from '@/api/generated/catalog-controller/catalog-controller'
-import type { CategoryView } from '@/api/generated/model'
-import { errorMessage } from '@/api/http'
+import type { CategoryView, ImportResult } from '@/api/generated/model'
+import { downloadFile, errorMessage } from '@/api/http'
+import { Icon } from '@/components/icons'
 import { useCan } from '@/auth/useSession'
 import { Page } from '@/components/Page'
 import { Segmented } from '@/components/Segmented'
-import { Button, Card, CardTitle, Field, inputClass, Modal, Notice, Pill, selectClass, Skeleton } from '@/components/ui'
+import { Button, Card, CardTitle, inputClass, Modal, Notice, Pill, selectClass, Skeleton } from '@/components/ui'
 import { cx } from '@/lib/cx'
-import { money, parseAmount } from '@/lib/money'
+import { money } from '@/lib/money'
 
 const search = z.object({
   q: z.string().optional(),
@@ -39,7 +39,10 @@ function CatalogPage() {
   const estado = s.estado ?? 'activos'
   const page = s.pagina ?? 0
   const [q, setQ] = useState(s.q ?? '')
-  const [creating, setCreating] = useState(false)
+  const queryClient = useQueryClient()
+  const [importing, setImporting] = useState(false)
+  const [imported, setImported] = useState<ImportResult | null>(null)
+  const [fileError, setFileError] = useState<unknown>(null)
   const categories = useCatalogCategories()
   const set = (patch: Partial<Search>) => navigate({ search: (prev) => ({ ...prev, pagina: undefined, ...patch }), replace: true })
 
@@ -62,8 +65,43 @@ function CatalogPage() {
     <Page
       title="Catálogo"
       subtitle="Productos, presentaciones y precios que ven los celulares"
-      actions={canManage && <Button onClick={() => setCreating(true)}>+ Nuevo producto</Button>}
+      actions={
+        canManage && (
+          <>
+            <Button variant="white" onClick={() => downloadFile('/api/v1/products/export', 'productos.xlsx').catch(setFileError)}>
+              <Icon name="download" size={16} /> Exportar Excel
+            </Button>
+            <label className={cx('inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-ink hover:bg-soft', importing && 'pointer-events-none opacity-60')}>
+              <Icon name="upload" size={16} /> {importing ? 'Importando…' : 'Importar Excel'}
+              <input
+                type="file"
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                className="sr-only"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0]
+                  e.target.value = ''
+                  if (!file) return
+                  setImporting(true)
+                  setFileError(null)
+                  try {
+                    setImported(await catalogImportProducts({ file }))
+                    await queryClient.invalidateQueries({ predicate: (q) => String(q.queryKey[0]).includes('/products') || String(q.queryKey[0]).includes('/categories') })
+                  } catch (err) {
+                    setFileError(err)
+                  } finally {
+                    setImporting(false)
+                  }
+                }}
+              />
+            </label>
+            <Link to="/catalogo/nuevo" className="inline-flex h-11 items-center rounded-full bg-pine px-5 text-sm font-bold text-white hover:bg-pine-dark">
+              + Nuevo producto
+            </Link>
+          </>
+        )
+      }
     >
+      {!!fileError && <Notice>{errorMessage(fileError)}</Notice>}
       <div className="flex flex-wrap items-start gap-5">
         <div className="flex min-w-0 flex-[3_1_560px] flex-col gap-5">
           <Card as="div" className="flex flex-wrap items-end gap-3">
@@ -123,11 +161,16 @@ function CatalogPage() {
                       return (
                         <tr key={p.id} className="border-t border-line hover:bg-frame">
                           <td className="py-2.5 pr-2">
-                            <Link to="/catalogo/$productId" params={{ productId: p.id! }} className="flex flex-col text-ink">
-                              <span className="font-bold underline-offset-2 hover:underline">
-                                {p.name} {!p.active && <Pill tone="neutral">Inactivo</Pill>}
+                            <Link to="/catalogo/$productId" params={{ productId: p.id! }} className="flex items-center gap-3 text-ink">
+                              <span className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-frame text-muted">
+                                {p.imageUrl ? <img src={p.imageUrl} alt="" loading="lazy" className="size-full object-cover" /> : <Icon name="box" size={18} />}
                               </span>
-                              <span className="text-xs text-muted">{p.internalCode}</span>
+                              <span className="flex flex-col">
+                                <span className="font-bold underline-offset-2 hover:underline">
+                                  {p.name} {!p.active && <Pill tone="neutral">Inactivo</Pill>}
+                                </span>
+                                <span className="text-xs text-muted">{p.internalCode}</span>
+                              </span>
                             </Link>
                           </td>
                           <td className="p-2 text-ink-2">{categoryName(p.categoryId) ?? '—'}</td>
@@ -165,7 +208,7 @@ function CatalogPage() {
         </div>
         <Categories categories={categories.data ?? []} canManage={canManage} />
       </div>
-      <CreateProduct open={creating} categories={categories.data ?? []} onClose={() => setCreating(false)} />
+      <ImportSummary result={imported} onClose={() => setImported(null)} />
     </Page>
   )
 }
@@ -221,96 +264,29 @@ function Categories({ categories, canManage }: { categories: CategoryView[]; can
   )
 }
 
-function CreateProduct({ open, categories, onClose }: { open: boolean; categories: CategoryView[]; onClose: () => void }) {
-  const navigate = useNavigate()
-  const units = useCatalogUnits({ query: { enabled: open, staleTime: Infinity } })
-  const create = useCatalogCreate()
-  const [name, setName] = useState('')
-  const [code, setCode] = useState('')
-  const [categoryId, setCategoryId] = useState('')
-  const [unit, setUnit] = useState('PIECE')
-  const [price, setPrice] = useState('')
-  const [controls, setControls] = useState(true)
-  const parsedPrice = parseAmount(price)
-  const codeValid = /^[A-Za-z0-9._-]*$/.test(code)
-  const valid = name.trim() && parsedPrice && codeValid
-
-  const close = () => {
-    setName('')
-    setCode('')
-    setPrice('')
-    create.reset()
-    onClose()
-  }
-
+function ImportSummary({ result, onClose }: { result: ImportResult | null; onClose: () => void }) {
+  const errors = result?.errors ?? []
   return (
-    <Modal open={open} title="Nuevo producto" onClose={close}>
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!valid) return
-          create.mutate(
-            {
-              data: {
-                name: name.trim(),
-                internalCode: code.trim() || undefined,
-                categoryId: categoryId || undefined,
-                baseUnitCode: unit,
-                basePrice: parsedPrice!,
-                controlsInventory: controls,
-              },
-            },
-            {
-              onSuccess: (p) => {
-                close()
-                void navigate({ to: '/catalogo/$productId', params: { productId: p.id! } })
-              },
-            },
-          )
-        }}
-      >
-        <Field label="Nombre" htmlFor="p-name">
-          <input id="p-name" maxLength={180} value={name} onChange={(e) => setName(e.target.value)} className={inputClass} autoFocus />
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Código interno" htmlFor="p-code" hint="Vacío: se asigna NAV-000123" error={codeValid ? undefined : 'Solo letras, números, punto, guion y guion bajo'}>
-            <input id="p-code" maxLength={60} value={code} onChange={(e) => setCode(e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Categoría" htmlFor="p-cat">
-            <select id="p-cat" value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={selectClass}>
-              <option value="">Sin categoría</option>
-              {categories
-                .filter((c) => c.active)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-            </select>
-          </Field>
-          <Field label="Unidad base" htmlFor="p-unit" hint="No se puede cambiar después.">
-            <select id="p-unit" value={unit} onChange={(e) => setUnit(e.target.value)} className={selectClass}>
-              {(units.data ?? [{ code: 'PIECE', name: 'Pieza' }]).map((u) => (
-                <option key={u.code} value={u.code}>
-                  {u.name}
-                </option>
+    <Modal open={!!result} title="Resultado de la importación" onClose={onClose}>
+      <div className="flex flex-col gap-3 text-sm">
+        <p className="m-0">
+          <strong>{result?.created ?? 0}</strong> productos nuevos y <strong>{result?.updated ?? 0}</strong> actualizados.
+        </p>
+        {errors.length > 0 && (
+          <>
+            <Notice>{errors.length === 1 ? 'Una fila no se pudo guardar:' : `${errors.length} filas no se pudieron guardar:`}</Notice>
+            <ul className="m-0 flex max-h-64 list-none flex-col gap-1 overflow-y-auto p-0">
+              {errors.map((e) => (
+                <li key={e.row} className="rounded-xl bg-frame px-3 py-2">
+                  <strong>Fila {e.row}:</strong> {e.message}
+                </li>
               ))}
-            </select>
-          </Field>
-          <Field label="Precio por unidad base" htmlFor="p-price" error={price && !parsedPrice ? 'Importe no válido' : undefined}>
-            <input id="p-price" inputMode="decimal" placeholder="$0.00" value={price} onChange={(e) => setPrice(e.target.value)} className={cx(inputClass, 'tabular')} />
-          </Field>
-        </div>
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" checked={controls} onChange={(e) => setControls(e.target.checked)} className="size-4 accent-[var(--color-pine)]" />
-          Llevar inventario de este producto
-        </label>
-        {!!create.error && <Notice>{errorMessage(create.error)}</Notice>}
-        <Button type="submit" busy={create.isPending} disabled={!valid}>
-          Crear y agregar presentaciones
-        </Button>
-      </form>
+            </ul>
+          </>
+        )}
+        <p className="m-0 text-xs text-muted">Usa el mismo formato que la exportación. Con el código interno se actualiza el producto; sin código se crea uno nuevo.</p>
+        <Button onClick={onClose}>Listo</Button>
+      </div>
     </Modal>
   )
 }
